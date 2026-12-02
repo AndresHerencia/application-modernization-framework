@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "1.0",
+  "application": {
+    "applicationId": "APP-001-java-hello-world-with-maven",
+    "name": "java-hello-world-with-maven",
+    "description": "Small Maven-based Java sample application that constructs GitHub user API URLs and requests user information.",
+    "repository": "C:\\Users\\agramirez\\ia-dev-workspace\\application-modernization-framework\\workspaces\\APP-001-java-hello-world-with-maven\\source",
+    "branch": "master",
+    "commit": "a41746f4c11cea2ed787e21e64876e579d2ae877"
+  },
+  "analysis": {
+    "date": "2026-12-01",
+    "status": "completed",
+    "scope": [
+      "Repository layout and source entry points",
+      "Java and Maven build evidence",
+      "Dependencies declared in pom.xml",
+      "Existing tests",
+      "Candidate outbound integrations"
+    ],
+    "tools": [
+      "Read-only file inspection",
+      "Git status and commit inspection",
+      "application-discovery",
+      "technology-stack-detection",
+      "integration-discovery"
+    ]
+  },
+  "technologyInventory": [
+    {
+      "name": "Java",
+      "category": "language/runtime",
+      "detectedVersion": "11",
+      "confidence": "high",
+      "evidence": [
+        "EV-001"
+      ],
+      "observations": [
+        "Declared only for Maven compiler source and target settings; this is not evidence of an installed or deployed JDK.",
+        "Resolved runtime version and installed JDK version are unknown."
+      ]
+    },
+    {
+      "name": "Apache Maven",
+      "category": "build tool",
+      "detectedVersion": null,
+      "confidence": "high",
+      "evidence": [
+        "EV-002",
+        "EV-003"
+      ],
+      "observations": [
+        "A Maven POM and README Maven commands confirm Maven usage.",
+        "No Maven wrapper or installed Maven version is evidenced."
+      ]
+    },
+    {
+      "name": "JAR packaging",
+      "category": "application packaging",
+      "detectedVersion": null,
+      "confidence": "high",
+      "evidence": [
+        "EV-004"
+      ],
+      "observations": [
+        "The POM declares jar packaging.",
+        "A packaged artifact was not verified from source evidence."
+      ]
+    },
+    {
+      "name": "JUnit",
+      "category": "test framework",
+      "detectedVersion": "4.13.1",
+      "confidence": "high",
+      "evidence": [
+        "EV-005",
+        "EV-006"
+      ],
+      "observations": [
+        "The test source uses junit.framework.TestCase and a TestSuite.",
+        "Version is declared in pom.xml; resolved test runtime version was not established."
+      ]
+    },
+    {
+      "name": "Unirest Java",
+      "category": "HTTP client",
+      "detectedVersion": "1.4.9",
+      "confidence": "high",
+      "evidence": [
+        "EV-007",
+        "EV-008"
+      ],
+      "observations": [
+        "Version is declared in pom.xml.",
+        "Resolved dependency version was not established."
+      ]
+    },
+    {
+      "name": "org.json",
+      "category": "JSON library",
+      "detectedVersion": "20170516",
+      "confidence": "high",
+      "evidence": [
+        "EV-009",
+        "EV-010"
+      ],
+      "observations": [
+        "Version is declared in pom.xml.",
+        "Resolved dependency version was not established."
+      ]
+    }
+  ],
+  "structure": {
+    "modules": [],
+    "javaSourceFiles": 1,
+    "mavenProjects": 1,
+    "gradleProjects": 0,
+    "deploymentArtifacts": [],
+    "configurationFiles": [
+      "pom.xml"
+    ],
+    "testSourceFiles": 1,
+    "buildEntryPoints": [
+      "pom.xml",
+      "README.md"
+    ]
+  },
+  "dependencies": [
+    {
+      "name": "com.mashape.unirest:unirest-java",
+      "groupId": "com.mashape.unirest",
+      "artifactId": "unirest-java",
+      "declaredVersion": "1.4.9",
+      "resolvedVersion": null,
+      "latestEvaluatedVersion": null,
+      "scope": "compile (default)",
+      "compatibilityStatus": "not_evaluated",
+      "evidence": [
+        "EV-007",
+        "EV-008"
+      ],
+      "observations": [
+        "No dependency resolution or build was performed.",
+        "Actual transitive dependencies are unknown."
+      ]
+    },
+    {
+      "name": "org.json:json",
+      "groupId": "org.json",
+      "artifactId": "json",
+      "declaredVersion": "20170516",
+      "resolvedVersion": null,
+      "latestEvaluatedVersion": null,
+      "scope": "compile (default)",
+      "compatibilityStatus": "not_evaluated",
+      "evidence": [
+        "EV-009",
+        "EV-010"
+      ],
+      "observations": [
+        "No dependency resolution or build was performed.",
+        "Actual transitive dependencies are unknown."
+      ]
+    },
+    {
+      "name": "junit:junit",
+      "groupId": "junit",
+      "artifactId": "junit",
+      "declaredVersion": "4.13.1",
+      "resolvedVersion": null,
+      "latestEvaluatedVersion": null,
+      "scope": "test",
+      "compatibilityStatus": "not_evaluated",
+      "evidence": [
+        "EV-005",
+        "EV-006"
+      ],
+      "observations": [
+        "No dependency resolution or build was performed."
+      ]
+    },
+    {
+      "name": "org.codehaus.mojo:exec-maven-plugin",
+      "groupId": "org.codehaus.mojo",
+      "artifactId": "exec-maven-plugin",
+      "declaredVersion": "1.6.0",
+      "resolvedVersion": null,
+      "latestEvaluatedVersion": null,
+      "scope": "build",
+      "compatibilityStatus": "not_evaluated",
+      "evidence": [
+        "EV-011"
+      ],
+      "observations": [
+        "Configured with App as the main class.",
+        "No plugin resolution or build was performed."
+      ]
+    }
+  ],
+  "components": [
+    {
+      "name": "info.maigo.lab.hello.App",
+      "type": "Java console application",
+      "responsibility": "Reads names from command-line arguments, builds GitHub API URLs, retrieves JSON responses, and prints formatted JSON.",
+      "technology": "Java",
+      "evidence": [
+        "EV-008",
+        "EV-012"
+      ]
+    },
+    {
+      "name": "info.maigo.lab.hello.AppTest",
+      "type": "JUnit test",
+      "responsibility": "Tests construction of the GitHub user-info URL.",
+      "technology": "JUnit 4",
+      "evidence": [
+        "EV-006"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "name": "GitHub Users API",
+      "direction": "outbound",
+      "protocol": "HTTPS",
+      "technology": "Unirest HTTP GET / org.json",
+      "description": "Candidate outbound integration. Source constructs https://api.github.com/users/{name} and sends an HTTP JSON GET when getUserInfoJSON is invoked.",
+      "evidence": [
+        "EV-008",
+        "EV-012"
+      ]
+    }
+  ],
+  "security": {
+    "authenticationMechanisms": [],
+    "authorizationMechanisms": [],
+    "identityProviders": [],
+    "protocols": [
+      "HTTPS"
+    ],
+    "secretHandlingObservations": [
+      "No credentials or secret handling were found in the inspected source and POM."
+    ]
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "description": "Repository worktree is clean for tracked files but contains an untracked target/ directory.",
+      "classification": "confirmed",
+      "priority": "informational",
+      "confidence": "high",
+      "impact": "target/ was excluded from discovery because it contains generated build output.",
+      "evidence": [
+        "EV-013"
+      ]
+    },
+    {
+      "id": "F-002",
+      "description": "The application has an externally invoked GitHub API call represented in source code.",
+      "classification": "confirmed",
+      "priority": "medium",
+      "confidence": "high",
+      "impact": "Runtime behavior and endpoint availability were not validated and no external call was made during discovery.",
+      "evidence": [
+        "EV-008",
+        "EV-012"
+      ]
+    },
+    {
+      "id": "F-003",
+      "description": "The Java compiler level is declared as 11, but the deployed or installed runtime is unknown.",
+      "classification": "confirmed",
+      "priority": "medium",
+      "confidence": "high",
+      "impact": "Runtime compatibility cannot be established from repository evidence alone.",
+      "evidence": [
+        "EV-001"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "EV-001",
+      "source": "pom.xml",
+      "location": "lines 55-58",
+      "description": "Maven compiler source and target are both declared as 11."
+    },
+    {
+      "id": "EV-002",
+      "source": "pom.xml",
+      "location": "lines 1-12",
+      "description": "POM project descriptor confirms Maven project structure."
+    },
+    {
+      "id": "EV-003",
+      "source": "README.md",
+      "location": "lines 4-25",
+      "description": "README documents Maven compile, test, run, and package commands."
+    },
+    {
+      "id": "EV-004",
+      "source": "pom.xml",
+      "location": "line 7",
+      "description": "Artifact packaging is declared as jar."
+    },
+    {
+      "id": "EV-005",
+      "source": "pom.xml",
+      "location": "lines 46-50",
+      "description": "JUnit dependency junit:junit 4.13.1 is declared with test scope."
+    },
+    {
+      "id": "EV-006",
+      "source": "src/test/java/info/maigo/lab/hello/AppTest.java",
+      "location": "lines 1-23",
+      "description": "JUnit TestCase suite and URL construction assertion."
+    },
+    {
+      "id": "EV-007",
+      "source": "pom.xml",
+      "location": "lines 31-36",
+      "description": "Unirest Java dependency com.mashape.unirest:unirest-java 1.4.9 is declared."
+    },
+    {
+      "id": "EV-008",
+      "source": "src/main/java/info/maigo/lab/hello/App.java",
+      "location": "lines 23-31",
+      "description": "Source builds a GitHub API URL and uses Unirest.get(...).asJson() for an HTTP JSON request."
+    },
+    {
+      "id": "EV-009",
+      "source": "pom.xml",
+      "location": "lines 38-43",
+      "description": "org.json dependency org.json:json 20170516 is declared."
+    },
+    {
+      "id": "EV-010",
+      "source": "src/main/java/info/maigo/lab/hello/App.java",
+      "location": "lines 3-12",
+      "description": "Source imports org.json and constructs a JSONObject."
+    },
+    {
+      "id": "EV-011",
+      "source": "pom.xml",
+      "location": "lines 14-27",
+      "description": "exec-maven-plugin 1.6.0 is configured with App as mainClass and two arguments."
+    },
+    {
+      "id": "EV-012",
+      "source": "src/main/java/info/maigo/lab/hello/App.java",
+      "location": "lines 8-13",
+      "description": "Console main method iterates command-line arguments and prints names and formatted JSON."
+    },
+    {
+      "id": "EV-013",
+      "source": ".git",
+      "location": "working tree status",
+      "description": "Git status reported branch master tracking origin/master, commit a41746f4c11cea2ed787e21e64876e579d2ae877, and untracked target/; target/ was excluded from source inspection."
+    }
+  ],
+  "limitations": [
+    "No build, test, application execution, dependency resolution, network access, or external-system call was performed.",
+    "Resolved Maven dependency and plugin versions could not be established.",
+    "The repository contains no Maven wrapper, Gradle descriptor, deployment descriptor, container manifest, or WebLogic configuration in the inspected source layout.",
+    "No deployed runtime, application server, database, authentication mechanism, or production configuration is evidenced.",
+    "The target/ directory is generated/untracked state and was excluded; target contents were not used as source evidence.",
+    "No runtime reachability or response behavior of the GitHub Users API was validated."
+  ]
+}
