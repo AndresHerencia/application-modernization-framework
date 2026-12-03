@@ -1,0 +1,14 @@
+# Java / Maven
+**/target/
+**/build/
+**/*.class
+
+# IDEs
+**/.idea/
+**/.vscode/
+**/.metadata/
+**/.settings/
+
+# OS
+.DS_Store
+Thumbs.db
