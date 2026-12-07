@@ -4,7 +4,7 @@ Reusable Optare capabilities for AI-assisted Java application modernization with
 
 ## Operating model
 
-- This repository contains reusable Copilot agents, skills, context and instructions.
+- This repository is the version-controlled source for reusable Copilot agents, skills, context and instructions. The active user-level installation is maintained separately in the Copilot profile.
 - Each application has its own repository with source code, application-specific context and OpenSpec artifacts.
 - OpenSpec owns the modernization lifecycle; GitHub Copilot executes the work; this framework provides reusable Optare knowledge.
 - Developers follow the OpenSpec workflow. Framework agents and skills should be used transparently where the Copilot runtime supports them.
@@ -12,12 +12,13 @@ Reusable Optare capabilities for AI-assisted Java application modernization with
 ## Repository structure
 
 ```text
-.github/
+.copilot/
   agents/                  # Custom Copilot agents
-  copilot-instructions.md  # Repository-wide Copilot instructions
-.agents/
   context/                 # Reusable principles, Java standards and governance
+.agents/
   skills/                  # Reusable modernization skills
+.github/
+  copilot-instructions.md  # Repository-wide Copilot instructions
 ```
 
 ## Included capabilities
@@ -40,11 +41,14 @@ Reusable Optare capabilities for AI-assisted Java application modernization with
 
 1. Clone this repository or obtain a versioned release.
 2. Install and initialize OpenSpec in each application repository using the intended CLI/client.
-3. Make these agents, skills and context files available to the selected GitHub Copilot runtime using its supported installation/discovery mechanism.
+3. Install the agents in `~/.copilot/agents/`, the skills in `~/.agents/skills/`, and the context files in `~/.copilot/context/`. In the current Windows setup, these are under `%USERPROFILE%\.copilot\agents`, `%USERPROFILE%\.agents\skills` and `%USERPROFILE%\.copilot\context`.
+   - Copy `.copilot/agents/*.agent.md` to `%USERPROFILE%\.copilot\agents\`.
+   - Copy `.agents/skills/` to `%USERPROFILE%\.agents\skills\` (preserve each skill folder).
+   - Copy `.copilot/context/*.md` to `%USERPROFILE%\.copilot\context\`.
 4. Set an agent's `model` field only to an exact model identifier supported by that runtime.
 5. Verify that the OpenSpec workflow can discover the skills and that Copilot can delegate to the custom agents. Do not assume delegation or model selection succeeded unless the runtime confirms it.
 
-There is no universal installer in this version: Copilot CLI and IDE clients can have different discovery and installation behavior. Do not copy files into guessed user-profile paths.
+The user-level paths above have been validated in the current Copilot CLI setup: agents and skills were detected as user-level assets. Context files must be present at the referenced path; verify access by selecting an agent from a different application repository.
 
 ## Application repository boundary
 

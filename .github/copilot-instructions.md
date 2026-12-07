@@ -27,8 +27,8 @@ This repository provides reusable Optare knowledge and specialist capabilities f
 - Understand the application and the active OpenSpec change before acting.
 - Preserve existing business behavior and security controls.
 - Do not assume target technologies, versions, infrastructure or deployment models.
-- Apply the approval boundaries, evidence requirements and documentation standards defined in `.agents/context/modernization-governance.md`.
+- Apply the approval boundaries, evidence requirements and documentation standards defined in the installed context `~/.copilot/context/modernization-governance.md`.
 - Keep work proportionate to the change and report only actions and validations actually performed.
 
 ## Context loading
-Reusable principles, Java guardrails and governance criteria are maintained in `.agents/context/`. Load the relevant documents for the task rather than treating every context file as mandatory for every request.
+Reusable principles, Java guardrails and governance criteria are maintained in the framework source at `.copilot/context/` and installed for the user at `~/.copilot/context/`. Load the relevant documents from the user-level installation rather than treating every context file as mandatory for every request.
