@@ -392,11 +392,6 @@ try {
   if ($_.ScriptStackTrace) { Write-Host $_.ScriptStackTrace }
   exit 1
 }
- } |
-    Select-Object -First 1
-  if (-not $hashLine) { throw "Unable to calculate SHA-256 for '$Path'." }
-  return ($hashLine -replace ' ', '').ToUpperInvariant()
-}
 function Test-PathInsideRoot([string]$Path) {
   $full = Get-NormalizedPath $Path
   $prefix = $Root.TrimEnd('\') + '\'
