@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/lifecycle-update-path
+      - feature/constrained-language-support
   pull_request:
     branches:
       - main
