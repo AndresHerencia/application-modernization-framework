@@ -106,3 +106,4 @@ finally {
   Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $foreignProfile -Recurse -Force -ErrorAction SilentlyContinue
 }
+exit 0
