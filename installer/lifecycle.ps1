@@ -329,37 +329,3 @@ try {
   Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
   exit 1
 }
-) { Write-Host 'Uninstall cancelled.'; return }
-  }
-  foreach ($f in $m.files) {
-    if (Test-Path -LiteralPath $f.path -PathType Leaf) {
-      if ((Get-Hash $f.path) -eq $f.hash) { Remove-Item -LiteralPath $f.path -Force; Write-Host "[REMOVED] $($f.path)" }
-      else { Write-Host "[PRESERVED] Modified file: $($f.path)" }
-    }
-  }
-  Remove-Item -LiteralPath $ManifestPath -Force -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $LegacyManifestPath -Force -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $VersionPath -Force -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $FlagPath -Force -ErrorAction SilentlyContinue
-  Set-UserPath $false
-  foreach ($d in @((Join-Path $Root '.copilot\agents'),(Join-Path $Root '.copilot\context'),(Join-Path $Root '.copilot'),(Join-Path $Root '.agents\skills'),(Join-Path $Root '.agents'))) {
-    if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force }
-  }
-  if ((Test-Path -LiteralPath $Bin -PathType Container) -and -not (Get-ChildItem -LiteralPath $Bin -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Bin -Force }
-  if ((Test-Path -LiteralPath $Amf -PathType Container) -and -not (Get-ChildItem -LiteralPath $Amf -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Amf -Force }
-  Write-Host 'AMF uninstall completed. Modified and unrelated files were preserved.'
-}
-try {
-  switch ($Action) {
-    'Install' { if (-not $Package) { throw 'Package directory is required.' }; Invoke-Install $Package }
-    'Update' { if (-not (Read-Manifest)) { throw 'AMF is not installed. Run the installer first.' }; Invoke-DownloadUpdate }
-    'Validate' { Invoke-Validate }
-    'Doctor' { Invoke-Doctor }
-    'Uninstall' { Invoke-Uninstall }
-    'Version' { if (Test-Path -LiteralPath $VersionPath -PathType Leaf) { Get-Content -LiteralPath $VersionPath } else { throw 'AMF is not installed.' } }
-  }
-  exit 0
-} catch {
-  Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-  exit 1
-}
