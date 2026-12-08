@@ -156,6 +156,7 @@ function Invoke-Install([string]$Source) {
         $backups[$dst] = $backup
       } else { $created += $dst }
       Copy-Item -LiteralPath $src -Destination $dst -Force
+      $newMap[$dst] = Get-Hash $dst
     }
     $manifest = [ordered]@{ schema=2; product='Application Modernization Framework'; version=$newVersion; installedAt=(Get-Date).ToString('o'); files=@() }
     foreach ($path in ($newMap.Keys | Sort-Object)) { $manifest.files += [ordered]@{ path=$path; hash=$newMap[$path] } }
@@ -242,10 +243,7 @@ function Invoke-Uninstall {
   foreach ($d in @((Join-Path $Root '.copilot\agents'),(Join-Path $Root '.copilot\context'),(Join-Path $Root '.copilot'),(Join-Path $Root '.agents\skills'),(Join-Path $Root '.agents'))) {
     if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force }
   }
-  if (Test-Path -LiteralPath $Bin -PathType Container) {
-    Get-ChildItem -LiteralPath $Bin -File | Where-Object { $_.Name -in @('install.cmd','validate.cmd','uninstall.cmd','update.cmd','amf.cmd','lifecycle.ps1') } | Remove-Item -Force
-    if (-not (Get-ChildItem -LiteralPath $Bin -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Bin -Force }
-  }
+  if ((Test-Path -LiteralPath $Bin -PathType Container) -and -not (Get-ChildItem -LiteralPath $Bin -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Bin -Force }
   if ((Test-Path -LiteralPath $Amf -PathType Container) -and -not (Get-ChildItem -LiteralPath $Amf -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Amf -Force }
   Write-Host 'AMF uninstall completed. Modified and unrelated files were preserved.'
 }
