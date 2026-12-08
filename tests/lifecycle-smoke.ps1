@@ -35,6 +35,12 @@ try {
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Validate -RootOverride $profile -SkipPath
   if ($LASTEXITCODE -ne 0) { throw 'Validation failed after install.' }
 
+  # Run lifecycle validation in an explicitly constrained session to catch
+  # unsupported .NET and language-mode operations on Windows PowerShell.
+  $clmCommand = '$ExecutionContext.SessionState.LanguageMode = "ConstrainedLanguage"; & "' + $lifecycle + '" -Action Validate -RootOverride "' + $profile + '" -SkipPath'
+  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $clmCommand
+  if ($LASTEXITCODE -ne 0) { throw 'Lifecycle validation failed in ConstrainedLanguage mode.' }
+
   $env:AMF_ROOT = $profile
   $cliCommand = '"' + (Join-Path $profile '.amf\bin\amf.cmd') + '" version'
   $cliOutput = & cmd.exe /c $cliCommand
