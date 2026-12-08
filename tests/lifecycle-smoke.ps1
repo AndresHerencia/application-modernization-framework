@@ -65,6 +65,14 @@ try {
     $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmUninstall))
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
     if ($LASTEXITCODE -ne 0) { throw 'Uninstall failed in ConstrainedLanguage mode.' }
+
+    # The detached CMD helper must wait until the launcher chain has exited,
+    # then remove all empty AMF-owned directories. Use scalar Test-Path checks
+    # rather than collection enumeration so this assertion is CLM-safe.
+    Start-Sleep -Seconds 12
+    if (Test-Path -LiteralPath (Join-Path $clmProfile '.amf')) { throw 'Deferred cleanup left the .amf directory behind.' }
+    if (Test-Path -LiteralPath (Join-Path $clmProfile '.agents')) { throw 'Deferred cleanup left the empty .agents directory behind.' }
+    if (Test-Path -LiteralPath (Join-Path $clmProfile '.copilot')) { throw 'Deferred cleanup left the empty .copilot directory behind.' }
   }
   finally {
     Remove-Item -LiteralPath $clmProfile -Recurse -Force -ErrorAction SilentlyContinue
