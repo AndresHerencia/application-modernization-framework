@@ -59,22 +59,25 @@ try {
   # Exercise real HKCU PATH registration on the disposable GitHub Actions runner.
   $pathProfile = Join-Path $env:TEMP ("amf-ci-path-" + [guid]::NewGuid().ToString('N'))
   $savedUserPath = [Environment]::GetEnvironmentVariable('Path','User')
+  $expectedSuffix = '\' + (Split-Path $pathProfile -Leaf) + '\.amf\bin'
   try {
     New-Item -ItemType Directory -Path $pathProfile -Force | Out-Null
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
     if ($LASTEXITCODE -ne 0) { throw 'PATH test installation failed.' }
-    $binPath = Join-Path $pathProfile '.amf\bin'
-    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -match '\\.amf\\bin })
-    if ($pathEntries.Count -ne 1) { throw ("Installer did not register exactly one AMF PATH entry. Count=$($pathEntries.Count); Expected='$binPath'; UserPath='$([Environment]::GetEnvironmentVariable('Path','User'))'") }
+    $userPathValue = [Environment]::GetEnvironmentVariable('Path','User')
+    $pathEntries = @($userPathValue -split ';' | Where-Object { $_.Trim().TrimEnd('\').EndsWith($expectedSuffix,[StringComparison]::OrdinalIgnoreCase) })
+    if ($pathEntries.Count -ne 1) { throw "Installer did not register exactly one AMF PATH entry. Count=$($pathEntries.Count)" }
 
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
     if ($LASTEXITCODE -ne 0) { throw 'Repeated PATH test installation failed.' }
-    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
+    $userPathValue = [Environment]::GetEnvironmentVariable('Path','User')
+    $pathEntries = @($userPathValue -split ';' | Where-Object { $_.Trim().TrimEnd('\').EndsWith($expectedSuffix,[StringComparison]::OrdinalIgnoreCase) })
     if ($pathEntries.Count -ne 1) { throw 'Repeated install duplicated the AMF PATH entry.' }
 
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Uninstall -RootOverride $pathProfile -AllowPathInTest -Force
     if ($LASTEXITCODE -ne 0) { throw 'PATH test uninstall failed.' }
-    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
+    $userPathValue = [Environment]::GetEnvironmentVariable('Path','User')
+    $pathEntries = @($userPathValue -split ';' | Where-Object { $_.Trim().TrimEnd('\').EndsWith($expectedSuffix,[StringComparison]::OrdinalIgnoreCase) })
     if ($pathEntries.Count -ne 0) { throw 'Uninstaller did not remove the AMF PATH entry.' }
   }
   finally {
