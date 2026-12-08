@@ -4,7 +4,7 @@ $lifecycle = Join-Path $repoRoot 'installer\lifecycle.ps1'
 $tokens = $null
 $errors = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile($lifecycle,[ref]$tokens,[ref]$errors)
-if ($errors.Count) { throw ("PowerShell parse errors: " + (($errors | ForEach-Object Message) -join '; ')) }
+if ($errors.Count) { throw ("PowerShell parse errors: " + (($errors | ForEach-Object { 'Line ' + $_.Extent.StartLineNumber + ': ' + $_.Message + ' [' + $_.Extent.Text + ']' }) -join '; ')) }
 
 $profile = Join-Path $env:TEMP ("amf-ci-" + [guid]::NewGuid().ToString('N'))
 $foreignProfile = Join-Path $env:TEMP ("amf-ci-foreign-" + [guid]::NewGuid().ToString('N'))
