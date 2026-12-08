@@ -231,7 +231,7 @@ function Invoke-Install([string]$Source) {
       if ($backups.ContainsKey($path)) { Copy-Item -LiteralPath $backups[$path] -Destination $path -Force }
       elseif (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path -Force }
     }
-    if (-not ($SkipPath -or $RootOverride -or $env:AMF_ROOT)) {
+    if (-not ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest))) {
       [Environment]::SetEnvironmentVariable('Path',$oldUserPath,'User')
     }
     throw "Installation failed; managed files and installation metadata were rolled back. $($_.Exception.Message)"
