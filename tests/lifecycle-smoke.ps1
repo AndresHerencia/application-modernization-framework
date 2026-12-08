@@ -56,6 +56,11 @@ try {
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
     if ($LASTEXITCODE -ne 0) { throw 'Validation failed in ConstrainedLanguage mode.' }
 
+    $clmDoctor = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Doctor -RootOverride ''' + $clmProfile + ''' -SkipPath'
+    $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmDoctor))
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
+    if ($LASTEXITCODE -ne 0) { throw 'Doctor failed in ConstrainedLanguage mode.' }
+
     $clmUninstall = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Uninstall -RootOverride ''' + $clmProfile + ''' -SkipPath -Force'
     $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmUninstall))
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
