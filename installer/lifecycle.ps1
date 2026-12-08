@@ -277,9 +277,15 @@ function Invoke-DownloadUpdate {
     if ($expected -notmatch '^[A-F0-9]{64}$' -or (Get-Hash $zip) -ne $expected) { throw 'Release ZIP SHA-256 verification failed.' }
     $extract = Join-Path $work 'package'
     Expand-Archive -LiteralPath $zip -DestinationPath $extract
-    $source = Get-ChildItem -LiteralPath $extract -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'VERSION') } | Select-Object -First 1
-    if (-not $source) { throw 'Downloaded release has an unexpected package structure.' }
-    Invoke-Install $source.FullName
+    $source = $extract
+    if (-not (Test-Path -LiteralPath (Join-Path $source 'VERSION') -PathType Leaf)) {
+      $sourceDirectory = Get-ChildItem -LiteralPath $extract -Directory | Where-Object {
+        Test-Path -LiteralPath (Join-Path $_.FullName 'VERSION') -PathType Leaf
+      } | Select-Object -First 1
+      if (-not $sourceDirectory) { throw 'Downloaded release has an unexpected package structure.' }
+      $source = $sourceDirectory.FullName
+    }
+    Invoke-Install $source
   } finally { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 }
 function Invoke-Validate {
