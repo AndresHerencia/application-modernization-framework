@@ -58,9 +58,14 @@ $Repo = 'AndresHerencia/application-modernization-framework'
 $Base = "https://github.com/$Repo/releases/latest/download"
 
 function Get-Hash([string]$Path) {
-  # Get-FileHash internally creates .NET objects blocked by ConstrainedLanguage.
+  # Use the Windows inbox utility; the Get-FileHash module creates .NET
+  # objects that are not permitted in ConstrainedLanguage mode.
   $hashLine = & certutil.exe -hashfile $Path SHA256 2>$null |
-    Where-Object { $_ -match '^[A-Fa-f0-9 ]{64,}
+    Where-Object { $_.Replace(' ', '').Length -eq 64 } |
+    Select-Object -First 1
+  if (-not $hashLine) { throw "Unable to calculate SHA-256 for '$Path'." }
+  return ($hashLine -replace ' ', '').ToUpperInvariant()
+}
 function Test-PathInsideRoot([string]$Path) {
   $full = Get-NormalizedPath $Path
   $prefix = $Root.TrimEnd('\') + '\'
