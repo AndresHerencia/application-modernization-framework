@@ -56,6 +56,49 @@ try {
   if ((Get-Content (Join-Path $reservedProfile '.amf\version.txt') -Raw).Trim() -ne 'not AMF') { throw 'Installer overwrote unrelated reserved metadata.' }
   Remove-Item -LiteralPath $reservedProfile -Recurse -Force -ErrorAction SilentlyContinue
 
+  # Exercise real HKCU PATH registration on the disposable GitHub Actions runner.
+  $pathProfile = Join-Path $env:TEMP ("amf-ci-path-" + [guid]::NewGuid().ToString('N'))
+  $savedUserProfile = $env:USERPROFILE
+  $savedUserPath = [Environment]::GetEnvironmentVariable('Path','User')
+  try {
+    New-Item -ItemType Directory -Path $pathProfile -Force | Out-Null
+    $env:USERPROFILE = $pathProfile
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot
+    if ($LASTEXITCODE -ne 0) { throw 'PATH test installation failed.' }
+    $binPath = Join-Path $pathProfile '.amf\bin'
+    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
+    if ($pathEntries.Count -ne 1) { throw 'Installer did not register exactly one AMF PATH entry.' }
+
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot
+    if ($LASTEXITCODE -ne 0) { throw 'Repeated PATH test installation failed.' }
+    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
+    if ($pathEntries.Count -ne 1) { throw 'Repeated install duplicated the AMF PATH entry.' }
+
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = 'powershell.exe'
+    $psi.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $lifecycle + '" -Action Uninstall'
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardInput = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $psi
+    [void]$process.Start()
+    $process.StandardInput.WriteLine('Y')
+    $process.StandardInput.Close()
+    $uninstallOutput = $process.StandardOutput.ReadToEnd()
+    $uninstallError = $process.StandardError.ReadToEnd()
+    $process.WaitForExit()
+    if ($process.ExitCode -ne 0) { throw ("PATH test uninstall failed: " + $uninstallOutput + $uninstallError) }
+    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
+    if ($pathEntries.Count -ne 0) { throw 'Uninstaller did not remove the AMF PATH entry.' }
+  }
+  finally {
+    [Environment]::SetEnvironmentVariable('Path',$savedUserPath,'User')
+    $env:USERPROFILE = $savedUserProfile
+    Remove-Item -LiteralPath $pathProfile -Recurse -Force -ErrorAction SilentlyContinue
+  }
+
   Write-Host 'AMF lifecycle smoke tests passed.'
 }
 finally {
