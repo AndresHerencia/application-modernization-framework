@@ -2,9 +2,10 @@
 setlocal
 set "AMF_PROFILE=%USERPROFILE%"
 if defined AMF_ROOT set "AMF_PROFILE=%AMF_ROOT%"
+set "AMF_SCRIPT=%AMF_PROFILE%\.amf\bin\lifecycle.ps1"
 if "%~1"=="" goto :usage
 if /i "%~1"=="version" (
-  powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%AMF_PROFILE%\.amf\bin\lifecycle.ps1" -Action Version
+  powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "& { & $env:AMF_SCRIPT -Action Version }"
   exit /b %ERRORLEVEL%
 )
 if /i "%~1"=="validate" (
@@ -12,7 +13,7 @@ if /i "%~1"=="validate" (
   exit /b %ERRORLEVEL%
 )
 if /i "%~1"=="doctor" (
-  powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%AMF_PROFILE%\.amf\bin\lifecycle.ps1" -Action Doctor
+  powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "& { & $env:AMF_SCRIPT -Action Doctor }"
   exit /b %ERRORLEVEL%
 )
 if /i "%~1"=="update" (
