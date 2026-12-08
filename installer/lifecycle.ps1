@@ -371,18 +371,21 @@ function Invoke-Uninstall {
     }
   }
 
-  # The lifecycle manager is executing from .amf\\bin. Defer removal of its
-  # now-empty directories until PowerShell and the CMD wrappers have exited.
+  # This process is running from .amf\\bin through one or more CMD wrappers.
+  # A detached helper waits for the wrapper chain to unwind before removing the
+  # now-empty directories. Keep the helper outside the profile and do not make
+  # it self-delete while CMD is still interpreting its batch file.
   if (Test-Path -LiteralPath $Amf -PathType Container) {
     $cleanupScript = Join-Path $env:TEMP ("amf-cleanup-" + [guid]::NewGuid().ToString('N') + '.cmd')
     $binForCmd = $Bin.Replace('%','%%')
     $amfForCmd = $Amf.Replace('%','%%')
     $cleanupLines = @(
       '@echo off',
-      'ping 127.0.0.1 -n 5 >nul',
-      ('rmdir "' + $binForCmd + '" 2>nul'),
-      ('rmdir "' + $amfForCmd + '" 2>nul'),
-      'del "%~f0" 2>nul'
+      'setlocal',
+      'ping 127.0.0.1 -n 11 >nul',
+      ('if exist "' + $binForCmd + '\\." rmdir "' + $binForCmd + '" 2>nul'),
+      ('if exist "' + $amfForCmd + '\\." rmdir "' + $amfForCmd + '" 2>nul'),
+      'endlocal'
     )
     Set-Content -LiteralPath $cleanupScript -Value $cleanupLines -Encoding ASCII
     try {
