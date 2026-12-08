@@ -43,6 +43,11 @@ try {
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Validate -RootOverride $profile -SkipPath
   if ($LASTEXITCODE -eq 0) { throw 'Validation should detect a locally modified managed file.' }
 
+  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Uninstall -RootOverride $profile -SkipPath -Force
+  if ($LASTEXITCODE -ne 0) { throw 'Isolated uninstall failed.' }
+  if (-not (Test-Path -LiteralPath $managed.path)) { throw 'Uninstaller deleted a locally modified managed file.' }
+  if (-not (Test-Path -LiteralPath $foreign)) { throw 'Uninstaller deleted an unrelated user-owned file.' }
+
   New-Item -ItemType Directory -Path (Join-Path $foreignProfile '.amf') -Force | Out-Null
   Set-Content -LiteralPath (Join-Path $foreignProfile '.amf\keep.txt') -Value 'foreign'
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $foreignProfile -SkipPath
