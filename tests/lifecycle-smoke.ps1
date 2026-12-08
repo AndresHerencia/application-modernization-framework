@@ -88,6 +88,9 @@ try {
 
   $foreign = Join-Path $profile '.copilot\agents\user-owned-ci-file.txt'
   Set-Content -LiteralPath $foreign -Value 'must remain'
+  $foreignSkill = Join-Path $profile '.agents\skills\user-owned-skill\notes.txt'
+  New-Item -ItemType Directory -Path (Split-Path -Parent $foreignSkill) -Force | Out-Null
+  Set-Content -LiteralPath $foreignSkill -Value 'must remain'
   & cmd.exe /d /c $installCommand
   if ($LASTEXITCODE -ne 0) { throw 'Repeated installation through install.cmd failed.' }
   if ((Get-Content -LiteralPath $foreign -Raw).Trim() -ne 'must remain') { throw 'Installer changed a user-owned file.' }
@@ -102,6 +105,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Isolated uninstall failed.' }
   if (-not (Test-Path -LiteralPath $managed.path)) { throw 'Uninstaller deleted a locally modified managed file.' }
   if (-not (Test-Path -LiteralPath $foreign)) { throw 'Uninstaller deleted an unrelated user-owned file.' }
+  if (-not (Test-Path -LiteralPath $foreignSkill)) { throw 'Uninstaller deleted unrelated content nested under .agents.' }
 
   New-Item -ItemType Directory -Path (Join-Path $foreignProfile '.amf') -Force | Out-Null
   Set-Content -LiteralPath (Join-Path $foreignProfile '.amf\keep.txt') -Value 'foreign'
