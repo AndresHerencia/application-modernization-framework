@@ -42,6 +42,29 @@ try {
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
   if ($LASTEXITCODE -ne 0) { throw 'Lifecycle validation failed in ConstrainedLanguage mode.' }
 
+  # Exercise install, validate, and uninstall while the PowerShell session is
+  # explicitly running in ConstrainedLanguage mode.
+  $clmProfile = Join-Path $env:TEMP ("amf-ci-clm-" + [guid]::NewGuid().ToString('N'))
+  try {
+    $clmInstall = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Install -Package ''' + $repoRoot + ''' -RootOverride ''' + $clmProfile + ''' -SkipPath'
+    $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmInstall))
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
+    if ($LASTEXITCODE -ne 0) { throw 'Install failed in ConstrainedLanguage mode.' }
+
+    $clmValidate = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Validate -RootOverride ''' + $clmProfile + ''' -SkipPath'
+    $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmValidate))
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
+    if ($LASTEXITCODE -ne 0) { throw 'Validation failed in ConstrainedLanguage mode.' }
+
+    $clmUninstall = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Uninstall -RootOverride ''' + $clmProfile + ''' -SkipPath -Force'
+    $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmUninstall))
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
+    if ($LASTEXITCODE -ne 0) { throw 'Uninstall failed in ConstrainedLanguage mode.' }
+  }
+  finally {
+    Remove-Item -LiteralPath $clmProfile -Recurse -Force -ErrorAction SilentlyContinue
+  }
+
   $env:AMF_ROOT = $profile
   $cliCommand = '"' + (Join-Path $profile '.amf\bin\amf.cmd') + '" version'
   $cliOutput = & cmd.exe /c $cliCommand
