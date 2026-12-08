@@ -45,8 +45,16 @@ try {
   New-Item -ItemType Directory -Path (Join-Path $foreignProfile '.amf') -Force | Out-Null
   Set-Content -LiteralPath (Join-Path $foreignProfile '.amf\keep.txt') -Value 'foreign'
   & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $foreignProfile -SkipPath
-  if ($LASTEXITCODE -eq 0) { throw 'Installer should reject an unrecognized .amf directory.' }
-  if (-not (Test-Path (Join-Path $foreignProfile '.amf\keep.txt'))) { throw 'Installer damaged an unrecognized .amf directory.' }
+  if ($LASTEXITCODE -ne 0) { throw 'Installer should coexist with unrelated files in an existing .amf directory.' }
+  if ((Get-Content (Join-Path $foreignProfile '.amf\keep.txt') -Raw).Trim() -ne 'foreign') { throw 'Installer changed an unrelated .amf file.' }
+
+  $reservedProfile = Join-Path $env:TEMP ("amf-ci-reserved-" + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path (Join-Path $reservedProfile '.amf') -Force | Out-Null
+  Set-Content -LiteralPath (Join-Path $reservedProfile '.amf\version.txt') -Value 'not AMF'
+  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $reservedProfile -SkipPath
+  if ($LASTEXITCODE -eq 0) { throw 'Installer should reject an unrecognized reserved metadata file.' }
+  if ((Get-Content (Join-Path $reservedProfile '.amf\version.txt') -Raw).Trim() -ne 'not AMF') { throw 'Installer overwrote unrelated reserved metadata.' }
+  Remove-Item -LiteralPath $reservedProfile -Recurse -Force -ErrorAction SilentlyContinue
 
   Write-Host 'AMF lifecycle smoke tests passed.'
 }

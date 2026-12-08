@@ -153,7 +153,7 @@ function Invoke-Install([string]$Source) {
     $changes += $f
   }
 
-  $managementConflicts = @($conflicts | Where-Object { $_.StartsWith($Bin + '\\',[StringComparison]::OrdinalIgnoreCase) })
+  $managementConflicts = @($conflicts | Where-Object { $_.StartsWith($Bin + '\',[StringComparison]::OrdinalIgnoreCase) })
   if ($managementConflicts.Count) {
     throw ("AMF management files already exist but are not owned by a recognized AMF installation. Nothing was changed: " + ($managementConflicts -join '; '))
   }
