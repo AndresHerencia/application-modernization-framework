@@ -1,201 +1,112 @@
 [CmdletBinding()]
 param(
-    [string]$PackagePath,
-    [string]$InstallRoot = $HOME,
-    [switch]$UpdateExisting
+    [Parameter(Mandatory=$true)][string]$PackagePath,
+    [string]$InstallRoot = $HOME
 )
-
 $ErrorActionPreference = "Stop"
-$Repo = "AndresHerencia/application-modernization-framework"
-$AmfDir = Join-Path $InstallRoot ".amf"
-$RegistryPath = Join-Path $AmfDir "manifest.json"
-$BackupDir = Join-Path $AmfDir "backups"
-$WorkDir = Join-Path $env:TEMP ("amf-install-" + [guid]::NewGuid().ToString("N"))
-$ExtractDir = Join-Path $WorkDir "package"
 
-function Get-TextHash([string]$Text) {
-    $temp = Join-Path $env:TEMP ("amf-hash-" + [guid]::NewGuid().ToString("N") + ".txt")
-    Set-Content -LiteralPath $temp -Value $Text -Encoding UTF8 -NoNewline
-    try { return (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash }
-    finally { Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue }
-}
-
-function Get-FileHashValue([string]$Path) {
-    return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
-}
-
-$Registry = $null
-if (Test-Path -LiteralPath $RegistryPath) {
-    $Registry = Get-Content -LiteralPath $RegistryPath -Raw | ConvertFrom-Json
-}
-
-if ($Registry -and !$UpdateExisting) {
-    $answer = Read-Host "AMF $($Registry.installed_version) is already installed. Update it? (Y/N)"
-    if ($answer -notmatch '^(Y|y)$') { Write-Host "Cancelled."; return }
-    $UpdateExisting = $true
-}
-
+if (!(Test-Path -LiteralPath $PackagePath)) { throw "Package not found: $PackagePath" }
+$work = Join-Path $env:TEMP ("amf-install-" + $PID)
+if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force }
+New-Item -ItemType Directory -Path $work -Force | Out-Null
 try {
-    if (!$PackagePath) {
-        if (!(Get-Command gh -ErrorAction SilentlyContinue)) { throw "GitHub CLI (gh) is required." }
-        gh auth status
-        if ($LASTEXITCODE -ne 0) { throw "GitHub CLI is not authenticated. Run gh auth login." }
-
-        $releaseJson = gh api "repos/$Repo/releases/latest"
-        if ($LASTEXITCODE -ne 0) { throw "Unable to retrieve latest stable release." }
-        $release = $releaseJson | ConvertFrom-Json
-        if (!$release.tag_name) { throw "Latest stable release tag was not returned." }
-
-        $version = $release.tag_name -replace '^v', ''
-        $assetName = "application-modernization-framework-v$version.zip"
-        New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
-        gh release download $release.tag_name --repo $Repo --pattern $assetName --dir $WorkDir
-        if ($LASTEXITCODE -ne 0) { throw "Unable to download $assetName." }
-        $PackagePath = Join-Path $WorkDir $assetName
-    }
-
-    if (!(Test-Path -LiteralPath $PackagePath)) { throw "Package not found: $PackagePath" }
-    New-Item -ItemType Directory -Path $ExtractDir -Force | Out-Null
-    Expand-Archive -LiteralPath $PackagePath -DestinationPath $ExtractDir -Force
-
-    $versionFile = Join-Path $ExtractDir "VERSION"
+    Expand-Archive -LiteralPath $PackagePath -DestinationPath $work -Force
+    $versionFile = Join-Path $work "VERSION"
     if (!(Test-Path -LiteralPath $versionFile)) { throw "Invalid package: VERSION is missing." }
-    $Version = (Get-Content -LiteralPath $versionFile -Raw).Trim()
-    if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid package version: $Version" }
-
-    if ($Registry -and $Registry.installed_version -eq $Version) {
-        Write-Host "AMF $Version is already installed."
-        return
+    $version = (Get-Content -LiteralPath $versionFile -Raw).Trim()
+    $registryDir = Join-Path $InstallRoot ".amf"
+    $registryPath = Join-Path $registryDir "manifest.json"
+    if (Test-Path -LiteralPath $registryPath) {
+        throw "AMF is already registered. Use the update workflow instead of reinstalling."
     }
-    if ($Registry -and !$UpdateExisting) { throw "Existing AMF installation detected. Use update.ps1." }
 
+    $installed = @()
     $targets = @(
-        @{ Source = ".copilot\agents"; Destination = ".copilot\agents"; Type = "agent" },
-        @{ Source = ".copilot\context"; Destination = ".copilot\context"; Type = "context" },
-        @{ Source = ".agents\skills"; Destination = ".agents\skills"; Type = "skill" }
+        @{ Source = ".copilot\agents"; Destination = ".copilot\agents"; Pattern = "*.agent.md" },
+        @{ Source = ".copilot\context"; Destination = ".copilot\context"; Pattern = "*.md" }
     )
-
-    $planned = @()
     foreach ($target in $targets) {
-        $sourceDir = Join-Path $ExtractDir $target.Source
-        if (!(Test-Path -LiteralPath $sourceDir)) { throw "Package directory missing: $($target.Source)" }
-
-        $sourceFiles = Get-ChildItem -LiteralPath $sourceDir -File -Recurse
-        foreach ($sourceFile in $sourceFiles) {
-            if ($target.Type -eq "agent" -and $sourceFile.Name -notlike "*.agent.md") { continue }
-            if ($target.Type -eq "context" -and $sourceFile.Extension -ne ".md") { continue }
-            if ($target.Type -eq "skill" -and $sourceFile.Name -ne "SKILL.md") { continue }
-
-            # Build the relative path from normalized absolute paths.
-            # This avoids retaining the final character of the source directory
-            # (for example, "s\\..." or "t\\...") on Windows PowerShell.
-            $sourceDirPrefix = [System.IO.Path]::GetFullPath($sourceDir).TrimEnd('\') + '\'
-            $sourceFileFull = [System.IO.Path]::GetFullPath($sourceFile.FullName)
-            if (!$sourceFileFull.StartsWith($sourceDirPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-                throw "Source file is outside its expected package directory: $sourceFileFull"
-            }
-            $relative = $sourceFileFull.Substring($sourceDirPrefix.Length)
-            $destination = Join-Path (Join-Path $InstallRoot $target.Destination) $relative
-            $previous = $null
-            if ($Registry) {
-                $previous = $Registry.files | Where-Object { $_.destination -eq $destination } | Select-Object -First 1
-            }
-
-            if (Test-Path -LiteralPath $destination) {
-                if (!$previous) { throw "Conflict: file exists but is not managed by AMF: $destination" }
-                if ((Get-FileHashValue $destination) -ne $previous.sha256) {
-                    throw "Conflict: AMF file was manually modified: $destination"
-                }
-            }
-
-            $planned += [PSCustomObject]@{
-                source = $sourceFile.FullName
-                destination = $destination
-                source_relative = $sourceFile.FullName.Substring($ExtractDir.Length).TrimStart('\','/')
-                type = $target.Type
-            }
+        $sourceDir = Join-Path $work $target.Source
+        if (!(Test-Path -LiteralPath $sourceDir)) { throw "Package folder missing: $($target.Source)" }
+        $destinationDir = Join-Path $InstallRoot $target.Destination
+        New-Item -ItemType Directory -Path $destinationDir -Force | Out-Null
+        foreach ($sourceFile in Get-ChildItem -LiteralPath $sourceDir -File -Filter $target.Pattern) {
+            $destination = Join-Path $destinationDir $sourceFile.Name
+            if (Test-Path -LiteralPath $destination) { throw "Install conflict: $destination already exists." }
+            Copy-Item -LiteralPath $sourceFile.FullName -Destination $destination
+            $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash
+            $installed += @{ destination = $destination; sha256 = $hash }
         }
     }
 
-    $instructionsSource = Join-Path $ExtractDir ".github\copilot-instructions.md"
-    if (!(Test-Path -LiteralPath $instructionsSource)) { throw "Copilot instructions missing from package." }
+    $skillsSource = Join-Path $work ".agents\skills"
+    if (!(Test-Path -LiteralPath $skillsSource)) { throw "Package folder missing: .agents\skills" }
+    $skillsDestination = Join-Path $InstallRoot ".agents\skills"
+    New-Item -ItemType Directory -Path $skillsDestination -Force | Out-Null
+    foreach ($skill in Get-ChildItem -LiteralPath $skillsSource -Directory) {
+        $destinationDir = Join-Path $skillsDestination $skill.Name
+        if (Test-Path -LiteralPath $destinationDir) { throw "Install conflict: $destinationDir already exists." }
+        Copy-Item -LiteralPath $skill.FullName -Destination $destinationDir -Recurse
+        foreach ($installedFile in Get-ChildItem -LiteralPath $destinationDir -File -Recurse) {
+            $hash = (Get-FileHash -LiteralPath $installedFile.FullName -Algorithm SHA256).Hash
+            $installed += @{ destination = $installedFile.FullName; sha256 = $hash }
+        }
+    }
+
+    $sourceInstructions = Join-Path $work ".github\copilot-instructions.md"
+    if (!(Test-Path -LiteralPath $sourceInstructions)) { throw "Package instructions missing." }
     $instructionsDestination = Join-Path $InstallRoot ".copilot\copilot-instructions.md"
-    $start = "<!-- AMF:BEGIN -->"
+    $instructionsDir = Split-Path -Parent $instructionsDestination
+    New-Item -ItemType Directory -Path $instructionsDir -Force | Out-Null
+    $sourceContent = Get-Content -LiteralPath $sourceInstructions -Raw
+    $begin = "<!-- AMF:BEGIN -->"
     $end = "<!-- AMF:END -->"
-    $body = (Get-Content -LiteralPath $instructionsSource -Raw).Trim()
-    $block = "$start`r`n$body`r`n$end"
-    $existing = ""
-    if (Test-Path -LiteralPath $instructionsDestination) { $existing = Get-Content -LiteralPath $instructionsDestination -Raw }
-
-    $hasStart = $existing.Contains($start)
-    $hasEnd = $existing.Contains($end)
-    if ($hasStart -ne $hasEnd) { throw "Incomplete AMF instruction markers; manual repair required." }
-
-    if ($hasStart) {
-        if (!$Registry -or !$Registry.instructions) { throw "Unregistered AMF instruction block already exists; manual review required." }
-        $match = [regex]::Match($existing, '(?s)<!-- AMF:BEGIN -->.*?<!-- AMF:END -->')
-        if (!$match.Success -or (Get-TextHash $match.Value) -ne $Registry.instructions.sha256) {
-            throw "AMF instruction block was modified manually; manual review required."
-        }
-        $newInstructions = [regex]::Replace($existing, '(?s)<!-- AMF:BEGIN -->.*?<!-- AMF:END -->', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $block }, 1)
-    } else {
-        if ($Registry -and $Registry.instructions) { throw "Registered AMF instruction block is missing." }
-        $newInstructions = $existing.TrimEnd()
-        if ($newInstructions) { $newInstructions += "`r`n`r`n" }
-        $newInstructions += $block + "`r`n"
-    }
-
-    New-Item -ItemType Directory -Path $AmfDir -Force | Out-Null
-    New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
-
-    $newFiles = @()
-    foreach ($item in $planned) {
-        $parent = Split-Path -Parent $item.destination
-        New-Item -ItemType Directory -Path $parent -Force | Out-Null
-        if (Test-Path -LiteralPath $item.destination) {
-            $backup = Join-Path $BackupDir ([guid]::NewGuid().ToString("N") + ".bak")
-            Copy-Item -LiteralPath $item.destination -Destination $backup
-        }
-        Copy-Item -LiteralPath $item.source -Destination $item.destination -Force
-        $newFiles += [PSCustomObject]@{
-            source = $item.source_relative
-            destination = $item.destination
-            type = $item.type
-            sha256 = Get-FileHashValue $item.destination
-        }
-    }
-
-    New-Item -ItemType Directory -Path (Split-Path -Parent $instructionsDestination) -Force | Out-Null
+    $block = "$begin`r`n$sourceContent`r`n$end"
     if (Test-Path -LiteralPath $instructionsDestination) {
-        $backup = Join-Path $BackupDir ([guid]::NewGuid().ToString("N") + ".instructions.bak")
-        Copy-Item -LiteralPath $instructionsDestination -Destination $backup
+        $existing = Get-Content -LiteralPath $instructionsDestination -Raw
+        if ($existing -like "*$begin*" -or $existing -like "*$end*") {
+            throw "AMF instruction markers already exist. Resolve the existing block before installing."
+        }
+        $newContent = $existing.TrimEnd() + "`r`n`r`n" + $block + "`r`n"
+    } else {
+        $newContent = $block + "`r`n"
     }
-    Set-Content -LiteralPath $instructionsDestination -Value $newInstructions -Encoding UTF8
+    Set-Content -LiteralPath $instructionsDestination -Value $newContent -Encoding UTF8
+    $blockFile = Join-Path $work "amf-instructions-block.tmp"
+    Set-Content -LiteralPath $blockFile -Value $block -Encoding UTF8
+    $blockHash = (Get-FileHash -LiteralPath $blockFile -Algorithm SHA256).Hash
 
-    $managedMatch = [regex]::Match($newInstructions, '(?s)<!-- AMF:BEGIN -->.*?<!-- AMF:END -->')
-    $newRegistry = [PSCustomObject]@{
-        framework = "application-modernization-framework"
-        installed_version = $Version
-        repository = $Repo
-        release_tag = "v$Version"
-        installed_at = (Get-Date).ToUniversalTime().ToString("o")
-        install_root = $InstallRoot
-        files = $newFiles
-        instructions = [PSCustomObject]@{
-            destination = $instructionsDestination
-            start_marker = $start
-            end_marker = $end
-            sha256 = Get-TextHash $managedMatch.Value
+    # Install local management scripts and the command shim.
+    $bin = Join-Path $registryDir "bin"
+    New-Item -ItemType Directory -Path $bin -Force | Out-Null
+    Copy-Item (Join-Path $work "installer\cli\amf.ps1") (Join-Path $bin "amf.ps1") -Force
+    Copy-Item (Join-Path $work "installer\cli\amf.cmd") (Join-Path $bin "amf.cmd") -Force
+    Copy-Item (Join-Path $work "installer\validate.ps1") (Join-Path $bin "validate.ps1") -Force
+    Copy-Item (Join-Path $work "installer\uninstall.ps1") (Join-Path $bin "uninstall.ps1") -Force
+
+    $registry = @{
+        installed_version = $version
+        files = $installed
+        instructions = @{ destination = $instructionsDestination; sha256 = $blockHash }
+    }
+    New-Item -ItemType Directory -Path $registryDir -Force | Out-Null
+    $registry | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $registryPath -Encoding UTF8
+
+    # Append to the existing user PATH without overwriting it or using .NET Environment APIs.
+    $userPath = ""
+    $regOutput = & reg.exe query "HKCU\Environment" /v Path 2>$null
+    foreach ($line in $regOutput) {
+        if ($line -match '^\s*Path\s+REG_(?:EXPAND_SZ|SZ)\s+(.*)$') {
+            $userPath = $matches[1]
         }
     }
-    $newRegistry | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $RegistryPath -Encoding UTF8
-
-    Write-Host "AMF $Version installed successfully."
-    Write-Host "Registry: $RegistryPath"
-    Write-Host "Installed files: $($newFiles.Count)"
+    if ($userPath -notlike "*$bin*") {
+        if ($userPath) { $newUserPath = "$userPath;$bin" } else { $newUserPath = $bin }
+        & reg.exe add "HKCU\Environment" /v Path /t REG_EXPAND_SZ /d $newUserPath /f | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Could not add AMF to user PATH. Add this directory manually: $bin" }
+    }
+    Write-Host "AMF $version installed. Registered framework files: $($installed.Count)"
 }
 finally {
-    if (Test-Path -LiteralPath $WorkDir) {
-        Remove-Item -LiteralPath $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
-    }
+    if (Test-Path -LiteralPath $work) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 }

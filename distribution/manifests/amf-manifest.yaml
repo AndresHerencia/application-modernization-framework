@@ -1,0 +1,24 @@
+manifest_version: "1.0"
+framework:
+  name: application-modernization-framework
+  version_file: VERSION
+source:
+  repository: AndresHerencia/application-modernization-framework
+  release_tag: "v{version}"
+authentication:
+  provider: github-cli
+  required: true
+installation:
+  scope: user
+  require_admin: false
+  bootstrap: installer/bootstrap.cmd
+  targets:
+    agents: "{HOME}/.copilot/agents"
+    contexts: "{HOME}/.copilot/context"
+    skills: "{HOME}/.agents/skills"
+    instructions: "{HOME}/.copilot/copilot-instructions.md"
+management:
+  registry: "{HOME}/.amf/manifest.json"
+  preserve_unmanaged_files: true
+  update_only_managed_files: true
+  uninstall_only_managed_files: true
