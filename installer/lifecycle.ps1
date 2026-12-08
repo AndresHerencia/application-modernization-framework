@@ -146,6 +146,7 @@ function Invoke-Install([string]$Source) {
     $manifestTemp = Join-Path $backupRoot 'manifest.json'
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestTemp -Encoding UTF8
     Move-Item -LiteralPath $manifestTemp -Destination $ManifestPath -Force
+    Remove-Item -LiteralPath (Join-Path $Amf 'manifest.txt') -Force -ErrorAction SilentlyContinue
     Set-Content -LiteralPath $VersionPath -Value $newVersion -Encoding ASCII
     Set-Content -LiteralPath (Join-Path $Amf 'installed.flag') -Value 'AMF installed' -Encoding ASCII
     Set-UserPath $true
@@ -211,6 +212,7 @@ function Invoke-Uninstall {
     } else { Write-Host "[PRESERVED] Modified file: $($f.path)" }
   }
   Remove-Item -LiteralPath $ManifestPath -Force
+  Remove-Item -LiteralPath (Join-Path $Amf 'manifest.txt') -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $VersionPath -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath (Join-Path $Amf 'installed.flag') -Force -ErrorAction SilentlyContinue
   Set-UserPath $false
