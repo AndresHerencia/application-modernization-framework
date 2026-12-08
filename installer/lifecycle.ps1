@@ -102,12 +102,12 @@ function Read-Manifest {
       }
       $legacyFilePath = Get-NormalizedPath $parts[0]
       if (-not (Test-PathInsideRoot $legacyFilePath)) { throw 'Legacy AMF manifest contains an out-of-profile entry.' }
-      $files += [pscustomobject]@{ path=$legacyFilePath; hash=$parts[1].ToUpperInvariant() }
+      $files += @{ path=$legacyFilePath; hash=$parts[1].ToUpperInvariant() }
     }
     if (-not $files.Count) { throw 'Legacy AMF manifest has no managed files.' }
     $v = '0.0.0'
     if (Test-Path -LiteralPath $VersionPath -PathType Leaf) { $v = (Get-Content -LiteralPath $VersionPath -Raw).Trim() }
-    return [pscustomobject]@{ schema=1; version=$v; files=$files; legacy=$true }
+    return @{ schema=1; version=$v; files=$files; legacy=$true }
   }
   return $null
 }
@@ -124,10 +124,10 @@ function Get-PackageFiles([string]$Source,[object]$ExistingManifest) {
     if ((Get-Item -LiteralPath $r.From).PSIsContainer) {
       Get-ChildItem -LiteralPath $r.From -File -Recurse | ForEach-Object {
         $relative = $_.FullName.Substring($r.From.TrimEnd('\').Length).TrimStart('\')
-        $items += [pscustomobject]@{ source=$_.FullName; target=(Join-Path $r.To $relative); hash=(Get-Hash $_.FullName) }
+        $items += @{ source=$_.FullName; target=(Join-Path $r.To $relative); hash=(Get-Hash $_.FullName) }
       }
     } else {
-      $items += [pscustomobject]@{ source=$r.From; target=$r.To; hash=(Get-Hash $r.From) }
+      $items += @{ source=$r.From; target=$r.To; hash=(Get-Hash $r.From) }
     }
   }
   $lifecycleSource = Join-Path $Source 'installer\lifecycle.ps1'
@@ -139,7 +139,7 @@ function Get-PackageFiles([string]$Source,[object]$ExistingManifest) {
     foreach ($name in $management) {
       $src = if ($name -eq 'amf.cmd') { Join-Path $Source 'installer\cli\amf.cmd' } else { Join-Path $Source "installer\$name" }
       if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Management file missing: $src" }
-      $items += [pscustomobject]@{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
+      $items += @{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
     }
   }
   if (-not $items.Count) { throw 'Package contains no managed files.' }
@@ -258,8 +258,8 @@ function Invoke-Install([string]$Source) {
       if ((Get-Hash $f.target) -ne $f.hash) { throw "Post-copy hash mismatch: $($f.target)" }
     }
 
-    $manifest = [ordered]@{ schema=2; product='Application Modernization Framework'; version=$newVersion; installedAt=(Get-Date).ToString('o'); files=@() }
-    foreach ($path in ($newMap.Keys | Sort-Object)) { $manifest.files += [ordered]@{ path=$path; hash=$newMap[$path] } }
+    $manifest = @{ schema=2; product='Application Modernization Framework'; version=$newVersion; installedAt=(Get-Date).ToString('o'); files=@() }
+    foreach ($path in ($newMap.Keys | Sort-Object)) { $manifest.files += @{ path=$path; hash=$newMap[$path] } }
     $manifestTemp = Join-Path $transaction 'manifest.json'
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestTemp -Encoding UTF8
     New-Item -ItemType Directory -Path $Amf -Force | Out-Null
@@ -428,12 +428,12 @@ function Read-Manifest {
       }
       $legacyFilePath = Get-NormalizedPath $parts[0]
       if (-not (Test-PathInsideRoot $legacyFilePath)) { throw 'Legacy AMF manifest contains an out-of-profile entry.' }
-      $files += [pscustomobject]@{ path=$legacyFilePath; hash=$parts[1].ToUpperInvariant() }
+      $files += @{ path=$legacyFilePath; hash=$parts[1].ToUpperInvariant() }
     }
     if (-not $files.Count) { throw 'Legacy AMF manifest has no managed files.' }
     $v = '0.0.0'
     if (Test-Path -LiteralPath $VersionPath -PathType Leaf) { $v = (Get-Content -LiteralPath $VersionPath -Raw).Trim() }
-    return [pscustomobject]@{ schema=1; version=$v; files=$files; legacy=$true }
+    return @{ schema=1; version=$v; files=$files; legacy=$true }
   }
   return $null
 }
@@ -450,10 +450,10 @@ function Get-PackageFiles([string]$Source,[object]$ExistingManifest) {
     if ((Get-Item -LiteralPath $r.From).PSIsContainer) {
       Get-ChildItem -LiteralPath $r.From -File -Recurse | ForEach-Object {
         $relative = $_.FullName.Substring($r.From.TrimEnd('\').Length).TrimStart('\')
-        $items += [pscustomobject]@{ source=$_.FullName; target=(Join-Path $r.To $relative); hash=(Get-Hash $_.FullName) }
+        $items += @{ source=$_.FullName; target=(Join-Path $r.To $relative); hash=(Get-Hash $_.FullName) }
       }
     } else {
-      $items += [pscustomobject]@{ source=$r.From; target=$r.To; hash=(Get-Hash $r.From) }
+      $items += @{ source=$r.From; target=$r.To; hash=(Get-Hash $r.From) }
     }
   }
   $lifecycleSource = Join-Path $Source 'installer\lifecycle.ps1'
@@ -465,7 +465,7 @@ function Get-PackageFiles([string]$Source,[object]$ExistingManifest) {
     foreach ($name in $management) {
       $src = if ($name -eq 'amf.cmd') { Join-Path $Source 'installer\cli\amf.cmd' } else { Join-Path $Source "installer\$name" }
       if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Management file missing: $src" }
-      $items += [pscustomobject]@{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
+      $items += @{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
     }
   }
   if (-not $items.Count) { throw 'Package contains no managed files.' }
@@ -584,8 +584,8 @@ function Invoke-Install([string]$Source) {
       if ((Get-Hash $f.target) -ne $f.hash) { throw "Post-copy hash mismatch: $($f.target)" }
     }
 
-    $manifest = [ordered]@{ schema=2; product='Application Modernization Framework'; version=$newVersion; installedAt=(Get-Date).ToString('o'); files=@() }
-    foreach ($path in ($newMap.Keys | Sort-Object)) { $manifest.files += [ordered]@{ path=$path; hash=$newMap[$path] } }
+    $manifest = @{ schema=2; product='Application Modernization Framework'; version=$newVersion; installedAt=(Get-Date).ToString('o'); files=@() }
+    foreach ($path in ($newMap.Keys | Sort-Object)) { $manifest.files += @{ path=$path; hash=$newMap[$path] } }
     $manifestTemp = Join-Path $transaction 'manifest.json'
     $manifest | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $manifestTemp -Encoding UTF8
     New-Item -ItemType Directory -Path $Amf -Force | Out-Null
