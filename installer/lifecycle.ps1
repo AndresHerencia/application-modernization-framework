@@ -287,7 +287,8 @@ function Invoke-Uninstall {
   if (-not $m) { throw 'AMF installation manifest not found. Nothing was removed.' }
   if (-not $Force) {
     $answer = Read-Host "Uninstall AMF $($m.version) and remove unchanged managed files? (Y/N)"
-    if ($answer -notmatch '^(Y|YES)
+    if ($answer -notmatch '^(Y|YES)$') { Write-Host 'Uninstall cancelled.'; return }
+  }
   foreach ($f in $m.files) {
     if (Test-Path -LiteralPath $f.path -PathType Leaf) {
       if ((Get-Hash $f.path) -eq $f.hash) { Remove-Item -LiteralPath $f.path -Force; Write-Host "[REMOVED] $($f.path)" }
@@ -299,8 +300,16 @@ function Invoke-Uninstall {
   Remove-Item -LiteralPath $VersionPath -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $FlagPath -Force -ErrorAction SilentlyContinue
   Set-UserPath $false
-  foreach ($d in @((Join-Path $Root '.copilot\agents'),(Join-Path $Root '.copilot\context'),(Join-Path $Root '.copilot'),(Join-Path $Root '.agents\skills'),(Join-Path $Root '.agents'))) {
-    if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force }
+  foreach ($d in @(
+    (Join-Path $Root '.copilot\agents'),
+    (Join-Path $Root '.copilot\context'),
+    (Join-Path $Root '.copilot'),
+    (Join-Path $Root '.agents\skills'),
+    (Join-Path $Root '.agents')
+  )) {
+    if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) {
+      Remove-Item -LiteralPath $d -Force
+    }
   }
   if ((Test-Path -LiteralPath $Bin -PathType Container) -and -not (Get-ChildItem -LiteralPath $Bin -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Bin -Force }
   if ((Test-Path -LiteralPath $Amf -PathType Container) -and -not (Get-ChildItem -LiteralPath $Amf -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Amf -Force }
