@@ -93,29 +93,3 @@ finally {
   Remove-Item -LiteralPath $foreignProfile -Recurse -Force -ErrorAction SilentlyContinue
 }
 exit 0
- })
-    if ($pathEntries.Count -ne 1) { throw ("Installer did not register exactly one AMF PATH entry. Count=$($pathEntries.Count); Expected='$binPath'; UserPath='$([Environment]::GetEnvironmentVariable('Path','User'))'") }
-
-    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
-    if ($LASTEXITCODE -ne 0) { throw 'Repeated PATH test installation failed.' }
-    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
-    if ($pathEntries.Count -ne 1) { throw 'Repeated install duplicated the AMF PATH entry.' }
-
-    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Uninstall -RootOverride $pathProfile -AllowPathInTest -Force
-    if ($LASTEXITCODE -ne 0) { throw 'PATH test uninstall failed.' }
-    $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
-    if ($pathEntries.Count -ne 0) { throw 'Uninstaller did not remove the AMF PATH entry.' }
-  }
-  finally {
-    [Environment]::SetEnvironmentVariable('Path',$savedUserPath,'User')
-    Remove-Item -LiteralPath $pathProfile -Recurse -Force -ErrorAction SilentlyContinue
-  }
-
-  Write-Host 'AMF lifecycle smoke tests passed.'
-}
-finally {
-  Remove-Item Env:\AMF_ROOT -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $profile -Recurse -Force -ErrorAction SilentlyContinue
-  Remove-Item -LiteralPath $foreignProfile -Recurse -Force -ErrorAction SilentlyContinue
-}
-exit 0
