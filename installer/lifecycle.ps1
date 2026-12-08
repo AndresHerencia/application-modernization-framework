@@ -13,12 +13,39 @@ param(
 # Keep path handling within built-in PowerShell/.NET core functionality.
 # Add-Type and custom P/Invoke are unavailable in ConstrainedLanguage mode.
 function Get-NormalizedPath([string]$Path) {
-  $full = [IO.Path]::GetFullPath($Path.Trim().Trim('"'))
-  return $full.TrimEnd('\')
+  $candidate = $Path.Trim().Trim('"')
+  if (Test-Path -LiteralPath $candidate) {
+    return (Resolve-Path -LiteralPath $candidate).ProviderPath.TrimEnd('\')
+  }
+  $parent = Split-Path -Parent $candidate
+  $leaf = Split-Path -Leaf $candidate
+  if ($parent -and (Test-Path -LiteralPath $parent)) {
+    return (Join-Path (Resolve-Path -LiteralPath $parent).ProviderPath $leaf).TrimEnd('\')
+  }
+  return $candidate.TrimEnd('\')
+}
+function Get-UserPathValue {
+  $environmentKey = 'HKCU:\Environment'
+  if (-not (Test-Path -LiteralPath $environmentKey)) { return '' }
+  $entry = Get-ItemProperty -LiteralPath $environmentKey -Name Path -ErrorAction SilentlyContinue
+  if ($null -eq $entry) { return '' }
+  return [string]$entry.Path
+}
+function Set-UserPathValue([string]$Value) {
+  $environmentKey = 'HKCU:\Environment'
+  if (-not (Test-Path -LiteralPath $environmentKey)) {
+    New-Item -Path $environmentKey -Force | Out-Null
+  }
+  $existing = Get-ItemProperty -LiteralPath $environmentKey -Name Path -ErrorAction SilentlyContinue
+  if ($null -eq $existing) {
+    New-ItemProperty -LiteralPath $environmentKey -Name Path -Value $Value -PropertyType ExpandString -Force | Out-Null
+  } else {
+    Set-ItemProperty -LiteralPath $environmentKey -Name Path -Value $Value
+  }
 }
 
 $ErrorActionPreference = 'Stop'
-$Root = if ($RootOverride) { [IO.Path]::GetFullPath($RootOverride) } elseif ($env:AMF_ROOT) { [IO.Path]::GetFullPath($env:AMF_ROOT) } else { $env:USERPROFILE }
+$Root = if ($RootOverride) { $RootOverride } elseif ($env:AMF_ROOT) { $env:AMF_ROOT } else { $env:USERPROFILE }
 if (-not $Root) { throw 'Unable to determine the user profile.' }
 $Root = Get-NormalizedPath $Root
 $Amf = Join-Path $Root '.amf'
@@ -34,7 +61,7 @@ function Get-Hash([string]$Path) {
   return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()
 }
 function Test-PathInsideRoot([string]$Path) {
-  $full = [IO.Path]::GetFullPath($Path)
+  $full = Get-NormalizedPath $Path
   $prefix = $Root.TrimEnd('\') + '\'
   return $full.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)
 }
@@ -117,7 +144,7 @@ function Set-UserPath([bool]$Add) {
     Write-Host '[PATH] Skipped (isolated profile mode).'
     return
   }
-  $current = [Environment]::GetEnvironmentVariable('Path','User')
+  $current = Get-UserPathValue
   $parts = @()
   if ($current) { $parts = @($current -split ';' | Where-Object { $_.Trim() }) }
   $normalized = Get-NormalizedPath $Bin
@@ -126,13 +153,13 @@ function Set-UserPath([bool]$Add) {
   }).Count -gt 0
   if ($Add -and -not $found) {
     $parts += $Bin
-    [Environment]::SetEnvironmentVariable('Path',($parts -join ';'),'User')
+    Set-UserPathValue ($parts -join ';')
     Write-Host '[PATH] AMF CLI registered in user PATH. Open a new terminal to use it.'
   } elseif (-not $Add -and $found) {
     $parts = @($parts | Where-Object {
       try { (Get-NormalizedPath $_) -ine $normalized } catch { $true }
     })
-    [Environment]::SetEnvironmentVariable('Path',($parts -join ';'),'User')
+    Set-UserPathValue ($parts -join ';')
     Write-Host '[PATH] AMF CLI entry removed from user PATH.'
   } elseif ($Add) { Write-Host '[PATH] AMF CLI already registered.' }
 }
@@ -210,7 +237,7 @@ function Invoke-Install([string]$Source) {
       $backups[$path] = $backup
     }
   }
-  $oldUserPath = [Environment]::GetEnvironmentVariable('Path','User')
+  $oldUserPath = Get-UserPathValue
   try {
     foreach ($f in $changes) {
       New-Item -ItemType Directory -Path (Split-Path -Parent $f.target) -Force | Out-Null
@@ -252,7 +279,7 @@ function Invoke-Install([string]$Source) {
       elseif (Test-Path -LiteralPath $path -PathType Leaf) { Remove-Item -LiteralPath $path -Force }
     }
     if (-not ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest))) {
-      [Environment]::SetEnvironmentVariable('Path',$oldUserPath,'User')
+      Set-UserPathValue $oldUserPath
     }
     throw "Installation failed; managed files and installation metadata were rolled back. $($_.Exception.Message)"
   } finally {
@@ -300,7 +327,7 @@ function Invoke-Doctor {
   Invoke-Validate
   if ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest)) { Write-Host '[INFO] PATH check skipped in isolated profile mode.' }
   else {
-    $path = [Environment]::GetEnvironmentVariable('Path','User')
+    $path = Get-UserPathValue
     $present = @($path -split ';' | Where-Object { (Get-NormalizedPath $_) -ieq (Get-NormalizedPath $Bin) }).Count -gt 0
     if ($present) { Write-Host '[OK] User PATH contains AMF bin.' } else { Write-Host '[WARNING] User PATH does not contain AMF bin.' }
   }
