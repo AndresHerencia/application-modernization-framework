@@ -1,10 +1,11 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$Repository = "AndresHerencia/application-modernization-framework",
     [switch]$SkipFrameworkInstall
 )
 
 $ErrorActionPreference = "Stop"
+$temp = $null
 
 function Assert-GitHubCli {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
@@ -18,17 +19,32 @@ function Assert-GitHubCli {
 
 function Get-LatestRelease {
     $json = & gh api "repos/$Repository/releases/latest"
-    if ($LASTEXITCODE -ne 0) { throw "Unable to read the latest release from $Repository." }
-    $release = ($json -join "`n") | ConvertFrom-Json
-    if ($release.draft -or $release.prerelease) { throw "The latest GitHub release is not a stable release." }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Unable to read the latest release from $Repository."
+    }
 
-    $asset = @($release.assets | Where-Object {
-        $_.name -like "application-modernization-framework-*.zip"
-    } | Select-Object -First 1)
-    if (-not $asset) {
+    $release = ($json -join "`n") | ConvertFrom-Json
+
+    if ($release.draft -or $release.prerelease) {
+        throw "The latest GitHub release is not a stable release."
+    }
+
+    $assetName = $null
+    foreach ($item in $release.assets) {
+        if ($item.name -like "application-modernization-framework-*.zip") {
+            $assetName = $item.name
+            break
+        }
+    }
+
+    if (-not $assetName) {
         throw "Release $($release.tag_name) has no AMF ZIP asset. Publish the package as a release asset first."
     }
-    return [pscustomobject]@{ Tag = $release.tag_name; Asset = $asset[0].name }
+
+    return @{
+        Tag = $release.tag_name
+        Asset = $assetName
+    }
 }
 
 try {
@@ -39,7 +55,9 @@ try {
 
     Write-Host "AMF bootstrap: downloading $($release.Tag)..." -ForegroundColor Cyan
     & gh release download $release.Tag --repo $Repository --pattern $release.Asset --dir $temp
-    if ($LASTEXITCODE -ne 0) { throw "Failed to download release asset $($release.Asset)." }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to download release asset $($release.Asset)."
+    }
 
     $package = Join-Path $temp $release.Asset
     $expanded = Join-Path $temp "package"
@@ -70,7 +88,9 @@ try {
     if (-not $SkipFrameworkInstall) {
         Write-Host "Installing AMF framework..." -ForegroundColor Cyan
         & (Join-Path $installerSource "install.ps1") -PackagePath $package
-        if ($LASTEXITCODE -ne 0) { throw "AMF framework installation failed." }
+        if ($LASTEXITCODE -ne 0) {
+            throw "AMF framework installation failed."
+        }
     }
 
     Write-Host ""
@@ -79,7 +99,8 @@ try {
     Write-Host "Repository: $Repository"
 }
 catch {
-    Write-Error $_
+    Write-Host "AMF bootstrap failed:" -ForegroundColor Red
+    Write-Host $_.ToString() -ForegroundColor Red
     exit 1
 }
 finally {
