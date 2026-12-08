@@ -1,54 +1,25 @@
 ---
 name: amf-modernization-validation
-description: Define and execute authorized build, test, regression and security validation for modernization changes, with reproducible evidence.
+description: Establishes baseline and post-change build, test, regression and security evidence for minimum-scope Java 21 modernization.
 ---
 
 # Modernization Validation
 
-Use this skill before, during and after implementation when validation evidence is needed.
-
 ## Operating rules
-
-- Derive acceptance criteria from the approved OpenSpec change.
-- Establish baseline commit, build/test status and environment before comparing results.
+- Derive acceptance criteria from approved OpenSpec change and framework target Java 21.
+- Establish baseline commit, working-tree state, build/test status and environment before comparison.
+- Distinguish compiler release, toolchain JDK, local build JDK and deployment runtime.
+- Validate the minimum required change set; do not expand scope to make unrelated checks pass.
 - Distinguish planned checks from commands actually executed.
-- Execute only commands authorized for the task and safe for the target environment.
-- Classify failures as code, test, dependency, environment or infrastructure issues when evidence supports it.
-- Never claim a test, build or security scan passed unless it actually ran and passed.
-- Record residual risks and validation limitations in the relevant OpenSpec artifact.
+- Execute only authorized commands safe for the target environment.
+- Classify failures as code, test, dependency, environment or infrastructure only when evidence supports it.
+- Never claim a check passed unless it actually ran and passed.
+- Compare observable behavior where APIs, serialization, errors, transactions, security or CLI output may be affected.
+- Record residual risks, unavailable checks and limitations in OpenSpec.
 
-
-## Reused technical procedures
-
-### Consolidated source capability: `test-strategy-analysis`
-
-# Test Strategy Analysis
-
-## Instructions
-- Inventory test frameworks, test classes, test types, fixtures and build integration.
-- Map tests to modules and important business/technical capabilities where evidence permits.
-- Identify gaps in unit, integration, contract, regression, security and performance testing.
-- Do not equate test count with quality or coverage.
-- Recommend tests based on change risk and observable behavior.
-
-## Output
-Test inventory, coverage evidence (if available), gaps, risk-based test plan, prerequisites and acceptance criteria.
-
----
-
-### Consolidated source capability: `regression-validation`
-
-# Regression Validation
-
-## Preconditions
-Require baseline reference, changed reference, approved commands and permission to execute them.
-
-## Instructions
-- Establish comparable environments and tool versions where possible.
-- Run approved checks against baseline and candidate.
-- Compare build status, test outcomes, failures and relevant outputs.
-- Classify failures as pre-existing, introduced, environment-related or inconclusive only when evidence supports the classification.
-- Preserve logs and exact commands.
-
-## Output
-Comparison matrix, introduced failures, pre-existing failures, unexecuted checks, evidence and conclusion.
+## Regression strategy
+- Prefer repeatable tests independent of live external services.
+- Compare baseline and candidate under equivalent toolchains where feasible.
+- Test changed behavior and critical unchanged behavior; test count is not coverage quality.
+- A mocked HTTP/client seam validates application logic, not real client-library integration.
+- Validate dependency/plugin changes independently and inspect API/behavior impact.

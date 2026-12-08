@@ -1,60 +1,31 @@
 ---
 name: amf-java-modernization
-description: Plan and implement approved Java runtime, language, build and dependency modernization with compatibility and behavior-preservation controls.
+description: Plans and implements Java modernization to the framework-defined Java 21 target with baseline-first compatibility analysis, minimum-change decisions and behavior preservation.
 ---
 
 # Java Modernization
 
-Use this skill for Java modernization changes represented by an approved OpenSpec change.
+## Target policy
+- Framework target: **Java 21 LTS**, authoritatively defined in `.copilot/agents/amf-java-modernization.agent.md`.
+- A standard AMF OpenSpec proposal implicitly selects Java 21. Do not ask the developer to choose.
+- Detect source version and distinguish compiler settings, toolchain, local build JDK and deployment runtime.
+- If already on Java 21, avoid unnecessary version changes. If above Java 21 or an authoritative constraint conflicts, document and request a decision; never downgrade silently.
 
-## Operating rules
+## Procedure
+1. Read active OpenSpec artifacts and relevant AMF principles, Java standards and governance.
+2. Establish repository baseline, build configuration, dependencies/plugins, tests and validation evidence.
+3. Determine the minimum changes required for Java 21.
+4. Establish whether existing plugins/frameworks/dependencies already support Java 21 before proposing upgrades.
+5. Classify each change as required, justified-but-optional or unjustified/out-of-scope.
+6. Keep optional work out of default implementation scope.
+7. Define regression checks for behavior that must remain stable.
+8. Implement approved tasks incrementally and review the complete diff.
 
-- Read the active OpenSpec change proposal, design, specs and tasks before editing.
-- Confirm target Java/runtime and dependency versions from an explicit requirement or approved decision; never guess.
-- Inspect build descriptors, toolchains, plugins, framework and application-server compatibility.
-- Make the smallest coherent change set and preserve existing behavior.
-- Do not modify authentication, database schemas, infrastructure or deployment architecture unless explicitly in scope.
-- Execute only authorized build/test commands; report commands and actual results.
-- Update OpenSpec tasks/specs when implementation reveals a material deviation.
-- Do not commit, push, merge or deploy without explicit authorization.
+## Dependency and plugin controls
+Do not upgrade merely because newer versions exist. Require verified Java 21 incompatibility, a substantiated security/lifecycle issue or an explicit requirement. Prefer the smallest compatible change. Do not combine Java uplift with unrelated major API migrations. Keep dependency currency and vulnerability remediation separate unless approved.
 
-
-## Reused technical procedures
-
-### Consolidated source capability: `java-version-upgrade`
-
-# Java Version Upgrade
-
-## Preconditions
-Require explicit authorization, current Java version, target Java version, permitted file scope, branch/worktree baseline and approved validation commands. If the target is unknown, stop and ask.
-
-## Instructions
-- Inspect compiler release/source/target, toolchain, Maven/Gradle plugins, framework compatibility and dependencies.
-- Identify source/API incompatibilities and build-tool requirements.
-- Propose a minimal change plan before editing.
-- Apply only approved version-related changes.
-- Run approved compilation and tests; compare against baseline.
-- Review complete diff and report residual risks.
+## OpenSpec behavior
+During `openspec-propose`, inspect and plan only; do not modify application source/build/runtime files. Set Java 21 in proposal/design/tasks without asking. Follow installed OpenSpec profile for artifacts and no-spec changes. Mark tasks complete only with evidence.
 
 ## Guardrails
-No target-version guessing, unrelated dependency upgrades, semantic changes, external service calls, commits or pushes without separate approval.
-
----
-
-### Consolidated source capability: `dependency-upgrade`
-
-# Dependency Upgrade
-
-## Preconditions
-Require explicit authorization, named dependencies or approved upgrade scope, target versions/policy, baseline and permitted files.
-
-## Instructions
-- Trace dependency management, transitive paths and compatibility constraints.
-- Verify target versions from approved sources or supplied policy; do not fabricate latest versions.
-- Prefer minimal, incremental changes.
-- Review release notes/security advisories when available.
-- Execute authorized build/tests and inspect API or behavior changes.
-- Record dependencies deliberately not upgraded and why.
-
-## Output
-Before/after versions, rationale, dependency path, files changed, validation evidence and residual risks.
+Preserve behavior, public contracts and security controls. Do not change authentication, schemas, infrastructure or deployment architecture unless in scope. Run only authorized validation commands. No commit/push/merge/deploy without explicit authorization.

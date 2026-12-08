@@ -1,32 +1,37 @@
 # Modernization Governance
 
-This document is the authoritative source for governance criteria applied by all framework agents and skills. `.github/copilot-instructions.md` defines the general execution behavior and directs Copilot to this document; it should not duplicate the detailed approval and evidence rules below.
+Authoritative approval, evidence, scope and lifecycle criteria for all framework agents and skills.
 
 ## OpenSpec is the lifecycle authority
-- OpenSpec owns the change lifecycle and its artifacts.
-- The framework contributes Optare's reusable technical methods, constraints and review criteria.
-- Do not create a parallel orchestrator or a second planning lifecycle.
-- A proposal, design, specification or task list describes intended work; it does not by itself grant implementation approval.
+- OpenSpec owns the change lifecycle and artifacts.
+- AMF contributes reusable methods, target policy and review criteria.
+- Do not create a parallel orchestrator or lifecycle.
+- Proposal/design/spec/tasks describe intended work; they do not authorize implementation.
+
+## Standard developer request
+`openspec-propose actualizar aplicacion java segun el framework de modernizacion de aplicaciones`
+
+This request means:
+- Prepare an OpenSpec proposal using AMF.
+- Apply **Java 21 LTS** because it is defined by the AMF Java modernization agent.
+- Do not ask the developer to choose Java target, agent, skill or context.
+- Inspect the repository and establish its baseline.
+- Create/update OpenSpec planning artifacts only; do not modify application source/build/dependency/runtime files during proposal.
+- Document higher existing targets, authoritative conflicts, missing deployment-runtime evidence and other genuine decision points.
 
 ## Approval boundaries
-Obtain explicit human approval before:
-- modifying application source code, build files, dependencies or runtime configuration;
-- changing authentication, authorization, persistence or externally visible behavior;
-- executing commands with external, destructive, costly or production-impacting side effects;
-- committing, pushing, merging, publishing or deploying changes.
+Obtain explicit human approval before modifying application source, build files, dependencies or runtime configuration; changing security, persistence or externally visible behavior; executing external/destructive/costly/production-impacting commands; or committing, pushing, merging, publishing or deploying. Approval must identify scope. A generic proposal request authorizes planning, not implementation. Stop for genuine unresolved scope/impact conflicts.
 
-Approval must identify the authorized scope. Approval for one activity does not authorize unrelated activities. If the scope or impact is unclear, stop and ask for clarification before proceeding.
+## Minimum-change governance
+- Classify every proposed change as required, justified-but-optional or unjustified/out-of-scope.
+- Only required changes enter default implementation tasks.
+- Optional improvements require separate explicit approval.
+- Exclude unjustified changes.
+- Dependency/plugin upgrades require verified incompatibility, security/lifecycle evidence or an explicit requirement.
+- Mark tasks complete only with execution evidence.
 
 ## Evidence and traceability
-- Support material findings with repository paths and line references, test output, CI evidence or authoritative external references as appropriate.
-- Record the baseline branch and commit when relevant to understanding or reviewing a change.
-- Clearly distinguish verified facts, assumptions, hypotheses and decisions pending approval.
-- Review the complete diff and available validation evidence before reporting completion.
-- Report which commands, tests and scans were actually executed and summarize their results.
-- Never claim that a command, test, scan or deployment ran unless there is direct execution or CI evidence.
+Support findings with repository paths/lines, test output, CI or authoritative references. Record baseline branch/commit and working-tree state where relevant. Separate facts, assumptions, hypotheses and pending decisions. Review the complete diff. Report exact commands and actual results; never claim unexecuted checks. Record limitations and residual risks.
 
 ## Documentation discipline
-- Prefer OpenSpec proposal, specification, design, tasks, verification and archive artifacts for change documentation.
-- Generate standalone reports only when required by governance, risk or the application owner.
-- Keep documentation proportionate to the change. Do not create large assessment or architecture documents for a small, localized change.
-- Do not duplicate information already maintained authoritatively in OpenSpec artifacts.
+Prefer OpenSpec artifacts and follow the installed OpenSpec profile. Generate standalone reports only when governance/risk requires them. Keep documentation proportionate and avoid duplication.

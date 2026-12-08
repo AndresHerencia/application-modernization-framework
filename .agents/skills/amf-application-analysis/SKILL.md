@@ -5,7 +5,7 @@ description: Build an evidence-based understanding of a Java application, includ
 
 # Application Analysis
 
-Use this skill during OpenSpec exploration, proposal preparation or assessment when repository evidence is needed.
+Use this skill during OpenSpec exploration, proposal preparation or assessment when repository evidence is needed. For a standard AMF Java modernization request, collect evidence to assess the application against framework target Java 21; do not ask the developer to select the target.
 
 ## Operating rules
 
