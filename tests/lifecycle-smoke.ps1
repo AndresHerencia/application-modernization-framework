@@ -37,8 +37,9 @@ try {
 
   # Run lifecycle validation in an explicitly constrained session to catch
   # unsupported .NET and language-mode operations on Windows PowerShell.
-  $clmCommand = '$ExecutionContext.SessionState.LanguageMode = "ConstrainedLanguage"; & "' + $lifecycle + '" -Action Validate -RootOverride "' + $profile + '" -SkipPath'
-  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $clmCommand
+  $clmCommand = '$ExecutionContext.SessionState.LanguageMode = ''ConstrainedLanguage''; & ''' + $lifecycle + ''' -Action Validate -RootOverride ''' + $profile + ''' -SkipPath'
+  $clmEncoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($clmCommand))
+  & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -EncodedCommand $clmEncoded
   if ($LASTEXITCODE -ne 0) { throw 'Lifecycle validation failed in ConstrainedLanguage mode.' }
 
   $env:AMF_ROOT = $profile
