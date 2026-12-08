@@ -90,7 +90,7 @@ function Read-Manifest {
   }
   return $null
 }
-function Get-PackageFiles([string]$Source) {
+function Get-PackageFiles([string]$Source,[object]$ExistingManifest) {
   $items = @()
   $roots = @(
     @{ From=(Join-Path $Source '.copilot\agents'); To=(Join-Path $Root '.copilot\agents') },
@@ -109,11 +109,17 @@ function Get-PackageFiles([string]$Source) {
       $items += [pscustomobject]@{ source=$r.From; target=$r.To; hash=(Get-Hash $r.From) }
     }
   }
-  $management = @('install.cmd','validate.cmd','uninstall.cmd','update.cmd','amf.cmd','lifecycle.ps1')
-  foreach ($name in $management) {
-    $src = if ($name -eq 'amf.cmd') { Join-Path $Source 'installer\cli\amf.cmd' } else { Join-Path $Source "installer\$name" }
-    if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Management file missing: $src" }
-    $items += [pscustomobject]@{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
+  $lifecycleSource = Join-Path $Source 'installer\lifecycle.ps1'
+  if (-not (Test-Path -LiteralPath $lifecycleSource -PathType Leaf)) {
+    if (-not $ExistingManifest) { throw 'Package does not include the AMF lifecycle manager.' }
+    # Older releases predate lifecycle management; retain the installed management layer.
+  } else {
+    $management = @('install.cmd','validate.cmd','uninstall.cmd','update.cmd','amf.cmd','lifecycle.ps1')
+    foreach ($name in $management) {
+      $src = if ($name -eq 'amf.cmd') { Join-Path $Source 'installer\cli\amf.cmd' } else { Join-Path $Source "installer\$name" }
+      if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "Management file missing: $src" }
+      $items += [pscustomobject]@{ source=$src; target=(Join-Path $Bin $name); hash=(Get-Hash $src) }
+    }
   }
   if (-not $items.Count) { throw 'Package contains no managed files.' }
   return $items
@@ -163,7 +169,7 @@ function Invoke-Install([string]$Source) {
     throw "Refusing downgrade from $($old.version) to $newVersion."
   }
 
-  $incoming = @(Get-PackageFiles $Source)
+  $incoming = @(Get-PackageFiles $Source $old)
   $oldMap = @{}
   if ($old) { foreach ($f in $old.files) { $oldMap[[string]$f.path] = [string]$f.hash } }
   $conflicts = @()
