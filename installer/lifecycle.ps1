@@ -10,8 +10,8 @@ param(
 )
 
 
-# Keep path handling within built-in PowerShell/.NET core functionality.
-# Add-Type and custom P/Invoke are unavailable in ConstrainedLanguage mode.
+# Resolve paths and update the user PATH using built-in PowerShell commands.
+# This avoids dynamic type creation and P/Invoke in ConstrainedLanguage mode.
 function Get-NormalizedPath([string]$Path) {
   $candidate = $Path.Trim().Trim('"')
   if (Test-Path -LiteralPath $candidate) {
@@ -58,8 +58,7 @@ $Repo = 'AndresHerencia/application-modernization-framework'
 $Base = "https://github.com/$Repo/releases/latest/download"
 
 function Get-Hash([string]$Path) {
-  # Get-FileHash is implemented by a PowerShell module that creates .NET
-  # objects blocked by ConstrainedLanguage. certutil is included with Windows.
+  # Get-FileHash internally creates .NET objects blocked by ConstrainedLanguage.
   $hashLine = & certutil.exe -hashfile $Path SHA256 2>$null |
     Where-Object { $_ -match '^[A-Fa-f0-9 ]{64,}
 function Test-PathInsideRoot([string]$Path) {
@@ -391,7 +390,7 @@ try {
  } |
     Select-Object -First 1
   if (-not $hashLine) { throw "Unable to calculate SHA-256 for '$Path'." }
-  return ($hashLine -replace '\s','').ToUpperInvariant()
+  return ($hashLine -replace ' ', '').ToUpperInvariant()
 }
 function Test-PathInsideRoot([string]$Path) {
   $full = Get-NormalizedPath $Path
@@ -713,9 +712,5 @@ try {
   exit 0
 } catch {
   Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
-  if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) {
-    Write-Host ("Location: line {0}: {1}" -f $_.InvocationInfo.ScriptLineNumber, $_.InvocationInfo.Line)
-  }
-  if ($_.ScriptStackTrace) { Write-Host $_.ScriptStackTrace }
   exit 1
 }
