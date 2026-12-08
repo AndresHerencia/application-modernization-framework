@@ -65,7 +65,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'PATH test installation failed.' }
     $binPath = Join-Path $pathProfile '.amf\bin'
     $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
-    if ($pathEntries.Count -ne 1) { throw 'Installer did not register exactly one AMF PATH entry.' }
+    if ($pathEntries.Count -ne 1) { throw ("Installer did not register exactly one AMF PATH entry. Count=$($pathEntries.Count); Expected='$binPath'; UserPath='$([Environment]::GetEnvironmentVariable('Path','User'))'") }
 
     & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
     if ($LASTEXITCODE -ne 0) { throw 'Repeated PATH test installation failed.' }
