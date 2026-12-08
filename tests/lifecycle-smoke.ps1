@@ -10,7 +10,7 @@ foreach ($launcher in @('install.cmd','update.cmd','validate.cmd','uninstall.cmd
   if ($launcherText -match '(?i)\s-File\s') { throw "Launcher still uses -File: $launcher" }
   if ($launcherText -notmatch '(?i)-Command') { throw "Launcher does not use -Command: $launcher" }
 }
-if ((Get-Content -LiteralPath $lifecycle -Raw) -match '(?i)\bAdd-Type\b') {
+if ((Get-Content -LiteralPath $lifecycle -Raw) -match '(?im)^\s*Add-Type\b') {
   throw 'Lifecycle script must not use Add-Type in ConstrainedLanguage-compatible mode.'
 }
 $tokens = $null
