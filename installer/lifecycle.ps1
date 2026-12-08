@@ -380,5 +380,9 @@ try {
   exit 0
 } catch {
   Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
+  if ($_.InvocationInfo -and $_.InvocationInfo.ScriptLineNumber) {
+    Write-Host ("Location: line {0}: {1}" -f $_.InvocationInfo.ScriptLineNumber, $_.InvocationInfo.Line)
+  }
+  if ($_.ScriptStackTrace) { Write-Host $_.ScriptStackTrace }
   exit 1
 }
