@@ -1,26 +1,28 @@
-# AMF distribution rebuild
+# AMF distribution (CMD-only target runtime)
 
-## One-command bootstrap from GitHub
+## Prerequisites
+- Windows 11
+- GitHub CLI (`gh`) installed
+- `gh auth login` completed for the private repository
+- Windows `tar.exe`, `robocopy.exe`, `certutil.exe`, and `reg.exe` (included with supported Windows versions)
 
-Prerequisites: Windows 11, GitHub CLI installed, and `gh auth login` completed for the private repository.
-
-From PowerShell, run this command. It uses `cmd.exe` for raw byte redirection, avoiding PowerShell text re-encoding of the downloaded CMD file:
-
-```powershell
-cmd.exe /d /c 'gh api repos/AndresHerencia/application-modernization-framework/contents/installer/bootstrap.cmd?ref=main -H "Accept: application/vnd.github.raw" > "%TEMP%\\amf-bootstrap.cmd" && call "%TEMP%\\amf-bootstrap.cmd"'
-```
-
-The bootstrap CMD downloads the latest stable release ZIP, extracts it, and runs the installer contained in that package. No remote PowerShell script is evaluated.
+## Bootstrap
+Run `installer\bootstrap.cmd`. It downloads the latest stable GitHub Release ZIP and invokes the package's `install.cmd`. No PowerShell script is run on the target endpoint.
 
 ## Package creation
+Run `distribution\package.cmd` from a Windows command prompt or PowerShell.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\distribution\\package.ps1
-```
+## Commands after installation
+- `amf version`
+- `amf validate`
+- `amf uninstall`
+- `amf update` (intentionally disabled in this build)
 
-## Scope and compatibility
+## Safety boundaries
+- Existing agent/context files and skill directories cause a conflict; they are not overwritten.
+- Existing global `copilot-instructions.md` causes a conflict; it is not merged or overwritten.
+- The manifest records each installed file path and SHA-256 hash.
+- Uninstall removes only unchanged registered files and preserves modified files.
+- Update is deliberately disabled rather than implementing an unsafe overwrite/rollback path.
 
-- PowerShell installer avoids explicit `[pscustomobject]`, `[guid]`, `[IO.File]`, `[Convert]`, `[Environment]`, and `[regex]` method calls.
-- File operations and hashing use PowerShell cmdlets; user PATH is updated through `reg.exe` while preserving the existing value.
-- `amf` initially supports `version`, `validate`, and `uninstall`. Update is intentionally withheld until the target endpoint accepts the base install.
-- This is a compatibility-oriented redesign, not certified under corporate ConstrainedLanguage until the single end-to-end acceptance test succeeds.
+This package is designed to remove the PowerShell execution dependency from installation. It has not been executed on the target corporate endpoint; one end-to-end acceptance run is still required before publishing a new stable Release.
