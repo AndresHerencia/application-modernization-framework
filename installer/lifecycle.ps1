@@ -36,7 +36,7 @@ function Read-Manifest {
       if ($m.schema -ne 2 -or $null -eq $m.files -or -not $m.version) { throw 'Unsupported manifest schema.' }
       foreach ($f in $m.files) {
         if (-not $f.path -or -not $f.hash -or $f.hash -notmatch '^[A-Fa-f0-9]{64}$' -or -not (Test-PathInsideRoot $f.path)) {
-          throw 'Manifest contains an invalid or out-of-profile file entry.'
+          throw ("Manifest contains an invalid or out-of-profile file entry. Path='$($f.path)' Hash='$($f.hash)' Root='$Root'.")
         }
       }
       return $m
