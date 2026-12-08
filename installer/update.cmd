@@ -1,4 +1,5 @@
 @echo off
 setlocal
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0lifecycle.ps1" -Action Update
+set "AMF_SCRIPT=%~dp0lifecycle.ps1"
+powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "& { & $env:AMF_SCRIPT -Action Update }"
 exit /b %ERRORLEVEL%
