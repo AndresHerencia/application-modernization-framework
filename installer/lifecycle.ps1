@@ -10,22 +10,10 @@ param(
 )
 
 
-if (-not ('AmfPathUtil' -as [type])) {
-  Add-Type -TypeDefinition @'
-using System;
-using System.Text;
-using System.Runtime.InteropServices;
-public static class AmfPathUtil {
-  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-  public static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferLength);
-}
-'@
-}
+# Keep path handling within built-in PowerShell/.NET core functionality.
+# Add-Type and custom P/Invoke are unavailable in ConstrainedLanguage mode.
 function Get-NormalizedPath([string]$Path) {
   $full = [IO.Path]::GetFullPath($Path.Trim().Trim('"'))
-  $buffer = New-Object System.Text.StringBuilder 4096
-  $length = [AmfPathUtil]::GetLongPathName($full,$buffer,[uint32]$buffer.Capacity)
-  if ($length -gt 0 -and $length -lt $buffer.Capacity) { $full = $buffer.ToString() }
   return $full.TrimEnd('\')
 }
 
