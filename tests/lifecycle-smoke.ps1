@@ -58,25 +58,23 @@ try {
 
   # Exercise real HKCU PATH registration on the disposable GitHub Actions runner.
   $pathProfile = Join-Path $env:TEMP ("amf-ci-path-" + [guid]::NewGuid().ToString('N'))
-  $savedUserProfile = $env:USERPROFILE
   $savedUserPath = [Environment]::GetEnvironmentVariable('Path','User')
   try {
     New-Item -ItemType Directory -Path $pathProfile -Force | Out-Null
-    $env:USERPROFILE = $pathProfile
-    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
     if ($LASTEXITCODE -ne 0) { throw 'PATH test installation failed.' }
     $binPath = Join-Path $pathProfile '.amf\bin'
     $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
     if ($pathEntries.Count -ne 1) { throw 'Installer did not register exactly one AMF PATH entry.' }
 
-    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $pathProfile -AllowPathInTest
     if ($LASTEXITCODE -ne 0) { throw 'Repeated PATH test installation failed.' }
     $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
     if ($pathEntries.Count -ne 1) { throw 'Repeated install duplicated the AMF PATH entry.' }
 
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = 'powershell.exe'
-    $psi.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $lifecycle + '" -Action Uninstall'
+    $psi.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $lifecycle + '" -Action Uninstall -RootOverride "' + $pathProfile + '" -AllowPathInTest'
     $psi.UseShellExecute = $false
     $psi.RedirectStandardInput = $true
     $psi.RedirectStandardOutput = $true
@@ -95,7 +93,6 @@ try {
   }
   finally {
     [Environment]::SetEnvironmentVariable('Path',$savedUserPath,'User')
-    $env:USERPROFILE = $savedUserProfile
     Remove-Item -LiteralPath $pathProfile -Recurse -Force -ErrorAction SilentlyContinue
   }
 

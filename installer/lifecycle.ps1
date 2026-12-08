@@ -4,7 +4,8 @@ param(
   [string]$Action = 'Install',
   [string]$Package,
   [string]$RootOverride,
-  [switch]$SkipPath
+  [switch]$SkipPath,
+  [switch]$AllowPathInTest
 )
 
 $ErrorActionPreference = 'Stop'
@@ -91,7 +92,7 @@ function Get-PackageFiles([string]$Source) {
   return $items
 }
 function Set-UserPath([bool]$Add) {
-  if ($SkipPath -or $RootOverride -or $env:AMF_ROOT) {
+  if ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest)) {
     Write-Host '[PATH] Skipped (isolated profile mode).'
     return
   }
@@ -270,7 +271,7 @@ function Invoke-Doctor {
   if (-not $m) { throw 'AMF installation not found or manifest is invalid.' }
   Write-Host "AMF version: $($m.version)"
   Invoke-Validate
-  if ($SkipPath -or $RootOverride -or $env:AMF_ROOT) { Write-Host '[INFO] PATH check skipped in isolated profile mode.' }
+  if ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest)) { Write-Host '[INFO] PATH check skipped in isolated profile mode.' }
   else {
     $path = [Environment]::GetEnvironmentVariable('Path','User')
     $present = @($path -split ';' | Where-Object { $_.Trim().Trim('"').TrimEnd('\') -ieq $Bin.TrimEnd('\') }).Count -gt 0
