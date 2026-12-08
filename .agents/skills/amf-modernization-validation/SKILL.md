@@ -23,3 +23,25 @@ description: Establishes baseline and post-change build, test, regression and se
 - Test changed behavior and critical unchanged behavior; test count is not coverage quality.
 - A mocked HTTP/client seam validates application logic, not real client-library integration.
 - Validate dependency/plugin changes independently and inspect API/behavior impact.
+
+### Java Toolchain Validation Criteria
+
+For a Java 21 modernization, validation must demonstrate:
+
+- [ ] `java -version` reports JDK 21.
+- [ ] `mvn -version` reports JDK 21.
+- [ ] Maven compilation uses `release 21`.
+- [ ] Maven tests execute successfully under JDK 21.
+- [ ] `mvn clean verify` completes successfully.
+- [ ] The deployment runtime is independently confirmed as Java 21.
+
+If Maven executes under a different JDK, the build may provide
+compiler compatibility evidence, but it must not be reported as
+complete Java 21 runtime validation.
+
+The validation report must explicitly identify:
+- Compiler target.
+- Maven runtime JDK.
+- Test execution JDK.
+- Build and test results.
+- Deployment runtime verification status.

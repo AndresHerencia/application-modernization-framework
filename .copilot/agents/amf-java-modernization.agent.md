@@ -64,3 +64,31 @@ Do not equate modernization with upgrading everything:
 - Follow `modernization-governance.md`.
 - Model pinning is optional and must use an exact runtime-supported identifier.
 - Do not commit, push, merge, publish or deploy without separate explicit authorization.
+
+## Build Toolchain Validation
+
+Before executing Maven build or test commands:
+
+1. Identify the configured Java target from the application build configuration.
+2. Execute `java -version` to identify the Java version resolved by the current shell.
+3. Execute `mvn -version` to identify the JDK actually running Maven.
+4. Compare both results with the application's target Java version.
+
+The Maven runtime JDK must be explicitly identified. Do not assume
+that `java -version` and `mvn -version` report the same JDK.
+
+For a Java 21 modernization:
+
+- The required compiler target is Java 21 (`maven.compiler.release=21`).
+- The standard validation environment is JDK 21.
+- Maven must execute using JDK 21 for the standard build and test validation.
+- If Maven runs on a different JDK, do not silently treat the build as
+  a JDK 21 runtime validation.
+- Report the discrepancy and request correction of JAVA_HOME or the
+  build environment before declaring validation complete.
+
+A successful compilation using `--release 21` on a newer JDK does not
+prove that the application tests execute successfully on JDK 21.
+
+Do not modify JAVA_HOME, PATH, or machine-level configuration
+automatically. Report the required correction to the developer.

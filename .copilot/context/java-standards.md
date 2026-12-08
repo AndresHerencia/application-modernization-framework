@@ -26,3 +26,24 @@ Preserve public interfaces, serialization, transactions, security, error handlin
 
 ## Decision record
 For every proposed plugin/dependency/framework/source migration, record current/proposed version, necessity, evidence, alternatives (including retaining current version), API/behavior risks, regression validation and required/optional/out-of-scope classification.
+
+## Java Build and Runtime Compatibility
+
+The Java compiler target and the JDK executing the build are different
+concerns and must be validated independently.
+
+For Java 21 modernization:
+
+- Configure Maven with `maven.compiler.release=21`.
+- Use JDK 21 as the standard build and test runtime.
+- Verify the effective JDK using `mvn -version`.
+- Do not infer Maven's runtime JDK from `java -version`.
+- A newer JDK may compile code targeting Java 21 through `--release 21`,
+  but this does not replace validation on the target JDK.
+
+Build validation must distinguish:
+
+1. Compiler target: Java 21.
+2. Maven execution JDK: JDK 21.
+3. Test execution JDK: JDK 21.
+4. Deployment runtime: Java 21, independently confirmed.

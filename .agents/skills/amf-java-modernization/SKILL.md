@@ -29,3 +29,20 @@ During `openspec-propose`, inspect and plan only; do not modify application sour
 
 ## Guardrails
 Preserve behavior, public contracts and security controls. Do not change authentication, schemas, infrastructure or deployment architecture unless in scope. Run only authorized validation commands. No commit/push/merge/deploy without explicit authorization.
+
+### Build Environment Verification
+
+Before running Maven:
+
+1. Run `java -version`.
+2. Run `mvn -version`.
+3. Verify the JDK reported by Maven matches the target JDK.
+4. If they differ, stop the standard validation workflow and report
+   the mismatch.
+5. Do not claim target-runtime validation based only on a successful
+   Maven compilation using a different JDK.
+
+For Java 21, the expected Maven runtime is JDK 21.
+
+Do not change application dependencies, Maven plugins, or source code
+to compensate for a local JAVA_HOME or PATH configuration mismatch.
