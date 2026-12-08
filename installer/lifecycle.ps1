@@ -359,15 +359,35 @@ function Invoke-Uninstall {
   Remove-Item -LiteralPath $VersionPath -Force -ErrorAction SilentlyContinue
   Remove-Item -LiteralPath $FlagPath -Force -ErrorAction SilentlyContinue
   Set-UserPath $false
-  foreach ($d in @(
-    (Join-Path $Root '.copilot\\agents'),
-    (Join-Path $Root '.copilot\\context'),
-    (Join-Path $Root '.copilot'),
+  # Remove empty directories bottom-up. Skill and context packages can leave
+  # empty nested folders after their managed files have been removed. Never
+  # recurse-delete: any directory containing user content is preserved.
+  foreach ($managedRoot in @(
     (Join-Path $Root '.agents\\skills'),
-    (Join-Path $Root '.agents')
+    (Join-Path $Root '.copilot\\agents'),
+    (Join-Path $Root '.copilot\\context')
   )) {
-    if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) {
-      Remove-Item -LiteralPath $d -Force
+    if (Test-Path -LiteralPath $managedRoot -PathType Container) {
+      $nestedDirectories = @(Get-ChildItem -LiteralPath $managedRoot -Directory -Recurse -Force |
+        Sort-Object { $_.FullName.Length } -Descending)
+      foreach ($nestedDirectory in $nestedDirectories) {
+        if ((Test-Path -LiteralPath $nestedDirectory.FullName -PathType Container) -and
+            -not (Get-ChildItem -LiteralPath $nestedDirectory.FullName -Force | Select-Object -First 1)) {
+          Remove-Item -LiteralPath $nestedDirectory.FullName -Force
+        }
+      }
+      if (-not (Get-ChildItem -LiteralPath $managedRoot -Force | Select-Object -First 1)) {
+        Remove-Item -LiteralPath $managedRoot -Force
+      }
+    }
+  }
+  foreach ($parentDirectory in @(
+    (Join-Path $Root '.agents'),
+    (Join-Path $Root '.copilot')
+  )) {
+    if ((Test-Path -LiteralPath $parentDirectory -PathType Container) -and
+        -not (Get-ChildItem -LiteralPath $parentDirectory -Force | Select-Object -First 1)) {
+      Remove-Item -LiteralPath $parentDirectory -Force
     }
   }
 
