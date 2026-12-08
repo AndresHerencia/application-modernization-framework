@@ -100,6 +100,22 @@ try {
     Remove-Item -LiteralPath $legacyProfile -Recurse -Force -ErrorAction SilentlyContinue
   }
 
+  # Exercise the stable-release updater against the currently published release.
+  $updateProfile = Join-Path $env:TEMP ("amf-ci-update-" + [guid]::NewGuid().ToString('N'))
+  try {
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $updateProfile -SkipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Update test initial installation failed.' }
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Update -RootOverride $updateProfile -SkipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Stable release update failed.' }
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Validate -RootOverride $updateProfile -SkipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Installation did not validate after stable release update.' }
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Uninstall -RootOverride $updateProfile -SkipPath -Force
+    if ($LASTEXITCODE -ne 0) { throw 'Update test uninstall failed.' }
+  }
+  finally {
+    Remove-Item -LiteralPath $updateProfile -Recurse -Force -ErrorAction SilentlyContinue
+  }
+
   # Exercise real HKCU PATH registration on the disposable GitHub Actions runner.
   $pathProfile = Join-Path $env:TEMP ("amf-ci-path-" + [guid]::NewGuid().ToString('N'))
   $savedUserPath = [Environment]::GetEnvironmentVariable('Path','User')
