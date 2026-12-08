@@ -72,22 +72,8 @@ try {
     $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
     if ($pathEntries.Count -ne 1) { throw 'Repeated install duplicated the AMF PATH entry.' }
 
-    $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = 'powershell.exe'
-    $psi.Arguments = '-NoLogo -NoProfile -ExecutionPolicy Bypass -File "' + $lifecycle + '" -Action Uninstall -RootOverride "' + $pathProfile + '" -AllowPathInTest'
-    $psi.UseShellExecute = $false
-    $psi.RedirectStandardInput = $true
-    $psi.RedirectStandardOutput = $true
-    $psi.RedirectStandardError = $true
-    $process = New-Object System.Diagnostics.Process
-    $process.StartInfo = $psi
-    [void]$process.Start()
-    $process.StandardInput.WriteLine('Y')
-    $process.StandardInput.Close()
-    $uninstallOutput = $process.StandardOutput.ReadToEnd()
-    $uninstallError = $process.StandardError.ReadToEnd()
-    $process.WaitForExit()
-    if ($process.ExitCode -ne 0) { throw ("PATH test uninstall failed: " + $uninstallOutput + $uninstallError) }
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Uninstall -RootOverride $pathProfile -AllowPathInTest -Force
+    if ($LASTEXITCODE -ne 0) { throw 'PATH test uninstall failed.' }
     $pathEntries = @(([Environment]::GetEnvironmentVariable('Path','User') -split ';') | Where-Object { $_.Trim().TrimEnd('\') -ieq $binPath.TrimEnd('\') })
     if ($pathEntries.Count -ne 0) { throw 'Uninstaller did not remove the AMF PATH entry.' }
   }
