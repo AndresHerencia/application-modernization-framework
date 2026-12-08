@@ -39,8 +39,17 @@ function Read-Manifest {
     $files = @()
     foreach ($line in ($lines | Select-Object -Skip 1)) {
       if (-not $line) { continue }
-      $parts = $line -split '\\|',2
-      if ($parts.Count -ne 2 -or $parts[1] -notmatch '^[A-Fa-f0-9]{64}
+      $parts = $line -split '\|',2
+      if ($parts.Count -ne 2 -or $parts[1] -notmatch '^[A-Fa-f0-9]{64}$') { throw 'Legacy AMF manifest contains an invalid entry.' }
+      $files += [pscustomobject]@{ path=$parts[0]; hash=$parts[1].ToUpperInvariant() }
+    }
+    if (-not $files.Count) { throw 'Legacy AMF manifest has no managed files.' }
+    $v = '0.0.0'
+    if (Test-Path -LiteralPath $VersionPath) { $v = (Get-Content -LiteralPath $VersionPath -Raw).Trim() }
+    return [pscustomobject]@{ schema=1; version=$v; files=$files; legacy=$true }
+  }
+  return $null
+}
 function Get-PackageFiles([string]$Source) {
   $items = @()
   $roots = @(
@@ -454,13 +463,13 @@ function Invoke-Uninstall {
   Remove-Item -LiteralPath (Join-Path $Amf 'installed.flag') -Force -ErrorAction SilentlyContinue
   Set-UserPath $false
   foreach ($d in @((Join-Path $Root '.copilot\agents'),(Join-Path $Root '.copilot\context'),(Join-Path $Root '.copilot'),(Join-Path $Root '.agents\skills'),(Join-Path $Root '.agents'))) {
-    if (Test-Path -LiteralPath $d -PathType Container -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force }
+    if ((Test-Path -LiteralPath $d -PathType Container) -and -not (Get-ChildItem -LiteralPath $d -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $d -Force }
   }
   if (Test-Path -LiteralPath $Bin -PathType Container) {
     Get-ChildItem -LiteralPath $Bin -File | Where-Object { $_.Name -in @('install.cmd','validate.cmd','uninstall.cmd','update.cmd','amf.cmd','lifecycle.ps1') } | Remove-Item -Force
     if (-not (Get-ChildItem -LiteralPath $Bin -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Bin -Force }
   }
-  if (Test-Path -LiteralPath $Amf -PathType Container -and -not (Get-ChildItem -LiteralPath $Amf -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Amf -Force }
+  if ((Test-Path -LiteralPath $Amf -PathType Container) -and -not (Get-ChildItem -LiteralPath $Amf -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $Amf -Force }
   Write-Host 'AMF uninstall completed. Modified and unrelated files were preserved.'
 }
 try {
