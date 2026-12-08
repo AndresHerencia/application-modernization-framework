@@ -6,13 +6,14 @@ $errors = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile($lifecycle,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ("PowerShell parse errors: " + (($errors | ForEach-Object { 'Line ' + $_.Extent.StartLineNumber + ': ' + $_.Message + ' [' + $_.Extent.Text + ']' }) -join '; ')) }
 
-$profile = Join-Path $env:TEMP ("amf-ci-" + [guid]::NewGuid().ToString('N'))
+$profile = Join-Path $env:TEMP ("amf ci-" + [guid]::NewGuid().ToString('N'))
 $foreignProfile = Join-Path $env:TEMP ("amf-ci-foreign-" + [guid]::NewGuid().ToString('N'))
 try {
   New-Item -ItemType Directory -Path $profile -Force | Out-Null
-  $installArgs = @('-NoLogo','-NoProfile','-ExecutionPolicy','Bypass','-File',$lifecycle,'-Action','Install','-Package',$repoRoot,'-RootOverride',$profile,'-SkipPath')
-  & powershell.exe @installArgs
-  if ($LASTEXITCODE -ne 0) { throw 'First installation failed.' }
+  $installCmd = Join-Path $repoRoot 'installer\install.cmd'
+  $installCommand = 'call "' + $installCmd + '" "' + $repoRoot + '" "' + $profile + '" true'
+  & cmd.exe /d /c $installCommand
+  if ($LASTEXITCODE -ne 0) { throw 'First installation through install.cmd failed.' }
 
   $manifestPath = Join-Path $profile '.amf\manifest.json'
   if (-not (Test-Path $manifestPath)) { throw 'Manifest was not created.' }
@@ -32,8 +33,8 @@ try {
 
   $foreign = Join-Path $profile '.copilot\agents\user-owned-ci-file.txt'
   Set-Content -LiteralPath $foreign -Value 'must remain'
-  & powershell.exe @installArgs
-  if ($LASTEXITCODE -ne 0) { throw 'Repeated installation failed.' }
+  & cmd.exe /d /c $installCommand
+  if ($LASTEXITCODE -ne 0) { throw 'Repeated installation through install.cmd failed.' }
   if ((Get-Content -LiteralPath $foreign -Raw).Trim() -ne 'must remain') { throw 'Installer changed a user-owned file.' }
 
   $managed = $manifest.files | Where-Object { $_.path -like '*\.copilot\agents\*' } | Select-Object -First 1
@@ -55,6 +56,49 @@ try {
   if ($LASTEXITCODE -eq 0) { throw 'Installer should reject an unrecognized reserved metadata file.' }
   if ((Get-Content (Join-Path $reservedProfile '.amf\version.txt') -Raw).Trim() -ne 'not AMF') { throw 'Installer overwrote unrelated reserved metadata.' }
   Remove-Item -LiteralPath $reservedProfile -Recurse -Force -ErrorAction SilentlyContinue
+
+  # Migrate an installation using the v1 text manifest format.
+  $legacyProfile = Join-Path $env:TEMP ("amf-ci-legacy-" + [guid]::NewGuid().ToString('N'))
+  try {
+    $legacyTargets = @(
+      @{ source=(Join-Path $repoRoot '.copilot\agents'); target=(Join-Path $legacyProfile '.copilot\agents') },
+      @{ source=(Join-Path $repoRoot '.copilot\context'); target=(Join-Path $legacyProfile '.copilot\context') },
+      @{ source=(Join-Path $repoRoot '.agents\skills'); target=(Join-Path $legacyProfile '.agents\skills') },
+      @{ source=(Join-Path $repoRoot '.github\copilot-instructions.md'); target=(Join-Path $legacyProfile '.copilot\copilot-instructions.md') }
+    )
+    $legacyLines = @('AMF-MANIFEST-V1')
+    foreach ($mapping in $legacyTargets) {
+      if ((Get-Item -LiteralPath $mapping.source).PSIsContainer) {
+        Get-ChildItem -LiteralPath $mapping.source -File -Recurse | ForEach-Object {
+          $relative = $_.FullName.Substring($mapping.source.TrimEnd('\').Length).TrimStart('\')
+          $target = Join-Path $mapping.target $relative
+          New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
+          Copy-Item -LiteralPath $_.FullName -Destination $target
+          $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+          $legacyLines += ($target + '|' + $hash)
+        }
+      } else {
+        New-Item -ItemType Directory -Path (Split-Path -Parent $mapping.target) -Force | Out-Null
+        Copy-Item -LiteralPath $mapping.source -Destination $mapping.target
+        $hash = (Get-FileHash -LiteralPath $mapping.target -Algorithm SHA256).Hash
+        $legacyLines += ($mapping.target + '|' + $hash)
+      }
+    }
+    $legacyAmf = Join-Path $legacyProfile '.amf'
+    New-Item -ItemType Directory -Path $legacyAmf -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $legacyAmf 'manifest.txt') -Value $legacyLines
+    Set-Content -LiteralPath (Join-Path $legacyAmf 'version.txt') -Value '9.0.3'
+    Set-Content -LiteralPath (Join-Path $legacyAmf 'installed.flag') -Value 'AMF installed'
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Install -Package $repoRoot -RootOverride $legacyProfile -SkipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Legacy manifest migration failed.' }
+    if (-not (Test-Path (Join-Path $legacyAmf 'manifest.json'))) { throw 'Legacy migration did not create manifest.json.' }
+    if (Test-Path (Join-Path $legacyAmf 'manifest.txt')) { throw 'Legacy manifest was not retired after migration.' }
+    & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File $lifecycle -Action Validate -RootOverride $legacyProfile -SkipPath
+    if ($LASTEXITCODE -ne 0) { throw 'Migrated legacy installation did not validate.' }
+  }
+  finally {
+    Remove-Item -LiteralPath $legacyProfile -Recurse -Force -ErrorAction SilentlyContinue
+  }
 
   # Exercise real HKCU PATH registration on the disposable GitHub Actions runner.
   $pathProfile = Join-Path $env:TEMP ("amf-ci-path-" + [guid]::NewGuid().ToString('N'))
