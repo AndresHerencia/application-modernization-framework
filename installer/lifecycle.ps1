@@ -9,6 +9,26 @@ param(
   [switch]$Force
 )
 
+
+if (-not ('AmfPathUtil' -as [type])) {
+  Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public static class AmfPathUtil {
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+  public static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferLength);
+}
+'@
+}
+function Get-NormalizedPath([string]$Path) {
+  $full = [IO.Path]::GetFullPath($Path.Trim().Trim('"'))
+  $buffer = New-Object System.Text.StringBuilder 4096
+  $length = [AmfPathUtil]::GetLongPathName($full,$buffer,[uint32]$buffer.Capacity)
+  if ($length -gt 0 -and $length -lt $buffer.Capacity) { $full = $buffer.ToString() }
+  return $full.TrimEnd('\')
+}
+
 $ErrorActionPreference = 'Stop'
 $Root = if ($RootOverride) { [IO.Path]::GetFullPath($RootOverride) } elseif ($env:AMF_ROOT) { [IO.Path]::GetFullPath($env:AMF_ROOT) } else { $env:USERPROFILE }
 if (-not $Root) { throw 'Unable to determine the user profile.' }
@@ -100,9 +120,9 @@ function Set-UserPath([bool]$Add) {
   $current = [Environment]::GetEnvironmentVariable('Path','User')
   $parts = @()
   if ($current) { $parts = @($current -split ';' | Where-Object { $_.Trim() }) }
-  $normalized = [IO.Path]::GetFullPath($Bin).TrimEnd('\')
+  $normalized = Get-NormalizedPath $Bin
   $found = @($parts | Where-Object {
-    try { [IO.Path]::GetFullPath($_.Trim().Trim('"')).TrimEnd('\') -ieq $normalized } catch { $false }
+    try { (Get-NormalizedPath $_) -ieq $normalized } catch { $false }
   }).Count -gt 0
   if ($Add -and -not $found) {
     $parts += $Bin
@@ -110,7 +130,7 @@ function Set-UserPath([bool]$Add) {
     Write-Host '[PATH] AMF CLI registered in user PATH. Open a new terminal to use it.'
   } elseif (-not $Add -and $found) {
     $parts = @($parts | Where-Object {
-      try { [IO.Path]::GetFullPath($_.Trim().Trim('"')).TrimEnd('\') -ine $normalized } catch { $true }
+      try { (Get-NormalizedPath $_) -ine $normalized } catch { $true }
     })
     [Environment]::SetEnvironmentVariable('Path',($parts -join ';'),'User')
     Write-Host '[PATH] AMF CLI entry removed from user PATH.'
@@ -275,7 +295,7 @@ function Invoke-Doctor {
   if ($SkipPath -or (($RootOverride -or $env:AMF_ROOT) -and -not $AllowPathInTest)) { Write-Host '[INFO] PATH check skipped in isolated profile mode.' }
   else {
     $path = [Environment]::GetEnvironmentVariable('Path','User')
-    $present = @($path -split ';' | Where-Object { $_.Trim().Trim('"').TrimEnd('\') -ieq $Bin.TrimEnd('\') }).Count -gt 0
+    $present = @($path -split ';' | Where-Object { (Get-NormalizedPath $_) -ieq (Get-NormalizedPath $Bin) }).Count -gt 0
     if ($present) { Write-Host '[OK] User PATH contains AMF bin.' } else { Write-Host '[WARNING] User PATH does not contain AMF bin.' }
   }
   foreach ($name in @('amf.cmd','update.cmd','validate.cmd','uninstall.cmd','lifecycle.ps1')) {
