@@ -124,8 +124,12 @@ function Invoke-Install([string]$Source) {
   $newVersion = (Get-Content -LiteralPath $versionFile -Raw).Trim()
   $newVersionNumber = Get-VersionNumber $newVersion
   $old = Read-Manifest
-  if ((Test-Path -LiteralPath $Amf) -and -not $old) {
-    throw "An existing unrecognized directory was found at '$Amf'. It will not be overwritten."
+  if (-not $old) {
+    foreach ($reserved in @($ManifestPath,$VersionPath,$FlagPath)) {
+      if (Test-Path -LiteralPath $reserved) {
+        throw "An unrecognized AMF metadata file already exists at '$reserved'. It will not be overwritten."
+      }
+    }
   }
   if ($old -and (Get-VersionNumber $old.version) -gt $newVersionNumber) {
     throw "Refusing downgrade from $($old.version) to $newVersion."
@@ -149,6 +153,10 @@ function Invoke-Install([string]$Source) {
     $changes += $f
   }
 
+  $managementConflicts = @($conflicts | Where-Object { $_.StartsWith($Bin + '\\',[StringComparison]::OrdinalIgnoreCase) })
+  if ($managementConflicts.Count) {
+    throw ("AMF management files already exist but are not owned by a recognized AMF installation. Nothing was changed: " + ($managementConflicts -join '; '))
+  }
   $newMap = @{}
   foreach ($f in $incoming) {
     if ($conflicts -contains $f.target) {
