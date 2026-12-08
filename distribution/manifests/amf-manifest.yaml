@@ -5,13 +5,22 @@ framework:
 source:
   repository: AndresHerencia/application-modernization-framework
   release_tag: "v{version}"
-authentication:
-  provider: github-cli
-  required: true
+  release_assets:
+    package: application-modernization-framework.zip
+    checksum: application-modernization-framework.zip.sha256
+  authentication:
+    provider: public-https
+    required: false
 installation:
   scope: user
   require_admin: false
   bootstrap: installer/bootstrap.cmd
+  runtime_dependencies:
+    - curl.exe
+    - tar.exe
+    - powershell.exe
+    - robocopy.exe
+    - reg.exe
   targets:
     agents: "{USERPROFILE}/.copilot/agents"
     contexts: "{USERPROFILE}/.copilot/context"
@@ -20,5 +29,6 @@ installation:
 management:
   registry: "{USERPROFILE}/.amf/manifest.txt"
   preserve_unmanaged_files: true
-  update_only_managed_files: true
+  validate_by_sha256: true
   uninstall_only_unchanged_files: true
+  update_enabled: false

@@ -12,3 +12,7 @@
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated stable release alias and checksum (upload as GitHub Release assets)
+distribution/artifacts/application-modernization-framework.zip
+distribution/artifacts/application-modernization-framework.zip.sha256

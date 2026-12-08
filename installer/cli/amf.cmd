@@ -16,9 +16,5 @@ if /i "%~1"=="uninstall" (
   call "%USERPROFILE%\.amf\bin\uninstall.cmd"
   exit /b %ERRORLEVEL%
 )
-if /i "%~1"=="update" (
-  call "%USERPROFILE%\.amf\bin\update.cmd"
-  exit /b %ERRORLEVEL%
-)
-echo AMF commands: version, validate, update, uninstall
+echo AMF commands: version, validate, uninstall
 exit /b 0
