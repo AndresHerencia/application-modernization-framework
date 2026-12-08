@@ -1,6 +1,18 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $lifecycle = Join-Path $repoRoot 'installer\lifecycle.ps1'
+# Constrained-language compatibility guard: launchers must invoke scripts with
+# the call operator through -Command, not -File (which can dot-source trusted
+# scripts into a ConstrainedLanguage host).
+foreach ($launcher in @('install.cmd','update.cmd','validate.cmd','uninstall.cmd','cli\amf.cmd')) {
+  $launcherPath = Join-Path $repoRoot ('installer\' + $launcher)
+  $launcherText = Get-Content -LiteralPath $launcherPath -Raw
+  if ($launcherText -match '(?i)\s-File\s') { throw "Launcher still uses -File: $launcher" }
+  if ($launcherText -notmatch '(?i)-Command') { throw "Launcher does not use -Command: $launcher" }
+}
+if ((Get-Content -LiteralPath $lifecycle -Raw) -match '(?i)\bAdd-Type\b') {
+  throw 'Lifecycle script must not use Add-Type in ConstrainedLanguage-compatible mode.'
+}
 $tokens = $null
 $errors = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile($lifecycle,[ref]$tokens,[ref]$errors)
