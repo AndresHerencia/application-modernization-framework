@@ -1,0 +1,20 @@
+name: AMF lifecycle validation
+
+on:
+  push:
+    branches:
+      - feature/lifecycle-update-path
+      - feature/constrained-language-support
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  windows-lifecycle:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate PowerShell syntax and lifecycle behavior
+        shell: powershell
+        run: .\tests\lifecycle-smoke.ps1
