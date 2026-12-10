@@ -1,155 +1,171 @@
 ---
 name: amf-application-analysis
-description: Build an evidence-based understanding of a Java application, including structure, technologies, dependencies, architecture, business rules, integrations, persistence and security signals.
+description: Construye una comprensión de una aplicación Java basada en evidencia, incluyendo estructura, tecnologías, dependencias, arquitectura, reglas de negocio, integraciones, persistencia e indicadores de seguridad.
 ---
 
-# Application Analysis
+# Análisis de aplicaciones
 
-Use this skill during OpenSpec exploration, proposal preparation or assessment when repository evidence is needed. For a standard AMF Java modernization request, collect evidence to assess the application against framework target Java 21; do not ask the developer to select the target.
+Utiliza esta skill durante la exploración de OpenSpec, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al objetivo Java 21 del framework; no preguntes al desarrollador qué objetivo debe seleccionar.
 
-## Operating rules
+## Reglas operativas
 
-- Work read-only unless the user explicitly authorizes a scoped modification.
-- Inspect repository evidence; do not infer deployed/runtime facts from source declarations alone.
-- Record repository-relative paths and line references where available.
-- Separate confirmed facts, inferences, hypotheses and unknowns.
-- Keep outputs concise and proportional to the modernization scope.
-- Prefer updating relevant OpenSpec artifacts over generating parallel reports.
-- Never expose credentials, tokens, personal data or secret values.
+- Trabaja en modo de solo lectura, salvo que el usuario autorice explícitamente una modificación acotada.
+- Inspecciona la evidencia del repositorio; no infieras hechos del entorno desplegado o de ejecución únicamente a partir de declaraciones del código fuente.
+- Registra rutas relativas al repositorio y referencias a líneas cuando estén disponibles.
+- Separa hechos confirmados, inferencias, hipótesis e incógnitas.
+- Mantén los resultados concisos y proporcionales al alcance de la modernización.
+- Prefiere actualizar los artefactos OpenSpec pertinentes en lugar de generar informes paralelos.
+- Nunca expongas credenciales, tokens, datos personales ni valores de secretos.
 
+## Procedimientos técnicos reutilizados
 
-## Reused technical procedures
+### Capacidad de origen consolidada: `application-discovery`
 
-### Consolidated source capability: `application-discovery`
+# Descubrimiento de aplicaciones
 
-# Application Discovery
+## Cuándo utilizarla
 
-## When to use
-At the beginning of an application modernization engagement or when repository structure and technology are unknown.
+Al inicio de una iniciativa de modernización de aplicaciones o cuando se desconozcan la estructura del repositorio y las tecnologías utilizadas.
 
-## Instructions
-- Confirm repository root, branch, commit and working-tree state.
-- Inventory modules, languages, build descriptors, source roots, tests, entry points, configuration and deployment artifacts.
-- Exclude generated and vendored directories unless explicitly in scope.
-- Record evidence paths for each technology and component.
-- Distinguish confirmed facts from candidate findings and unknowns.
-- Do not execute application code, install dependencies or modify files.
+## Instrucciones
 
-## Output
-A concise inventory with repository baseline, modules, technologies, build/test commands discovered, entry points, integrations candidates, configuration locations, exclusions and open questions.
+- Confirma la raíz del repositorio, la rama, el commit y el estado del árbol de trabajo.
+- Inventaría módulos, lenguajes, descriptores de build, directorios de código fuente, pruebas, puntos de entrada, configuración y artefactos de despliegue.
+- Excluye directorios generados y de código de terceros, salvo que estén incluidos explícitamente en el alcance.
+- Registra las rutas de evidencia para cada tecnología y componente.
+- Distingue los hechos confirmados de los hallazgos candidatos y las incógnitas.
+- No ejecutes código de la aplicación, instales dependencias ni modifiques archivos.
 
----
+## Resultado
 
-### Consolidated source capability: `technology-stack-detection`
-
-# Technology Stack Detection
-
-## Instructions
-1. Inspect authoritative manifests and build descriptors before README claims.
-2. Record declared and observed versions separately.
-3. Identify version ranges, plugins, wrappers, toolchains and runtime constraints.
-4. Flag conflicting declarations and unsupported/unknown versions.
-5. Do not infer the installed or production runtime from a source-level setting alone.
-
-## Output
-Technology, version, evidence path, declaration type, confidence, compatibility notes and unresolved questions.
+Un inventario conciso que incluya la línea base del repositorio, módulos, tecnologías, comandos de build/pruebas identificados, puntos de entrada, posibles integraciones, ubicaciones de configuración, exclusiones y preguntas abiertas.
 
 ---
 
-### Consolidated source capability: `dependency-analysis`
+### Capacidad de origen consolidada: `technology-stack-detection`
 
-# Dependency Analysis
+# Detección del stack tecnológico
 
-## Instructions
-- Identify dependency manifests, lockfiles, BOMs, dependency management and plugin declarations.
-- Separate direct from transitive dependencies when evidence permits.
-- Record version, scope, source/registry and management origin.
-- Identify duplicate versions, version conflicts, abandoned-looking components and upgrade constraints.
-- Do not claim a CVE without reliable scanner/database evidence and a matching affected version.
-- Do not update dependencies.
+## Instrucciones
 
-## Output
-Dependency inventory, notable conflicts, lifecycle concerns, compatibility constraints, evidence and recommended checks.
+1. Inspecciona los manifiestos y descriptores de build autoritativos antes de considerar las afirmaciones del README.
+2. Registra por separado las versiones declaradas y las observadas.
+3. Identifica rangos de versiones, plugins, wrappers, toolchains y restricciones de runtime.
+4. Señala declaraciones contradictorias y versiones no soportadas o desconocidas.
+5. No infieras el runtime instalado o de producción a partir de una configuración definida únicamente en el código fuente.
 
----
+## Resultado
 
-### Consolidated source capability: `architecture-documentation`
-
-# Architecture Documentation
-
-## Instructions
-- Use only verified discovery and architecture evidence.
-- Document components, responsibilities, boundaries, dependencies, integrations and persistence.
-- Mark inferred or unverified relationships explicitly.
-- Separate repository architecture from deployed/runtime architecture.
-- Keep diagrams simple and avoid speculative arrows or topology.
-- Include scope, assumptions and open questions.
-
-## Output
-Architecture overview, component catalogue, integration view, dependency summary, data/persistence observations and diagram source when requested.
+Tecnología, versión, ruta de evidencia, tipo de declaración, nivel de confianza, notas de compatibilidad y preguntas sin resolver.
 
 ---
 
-### Consolidated source capability: `business-rules-extraction`
+### Capacidad de origen consolidada: `dependency-analysis`
 
-# Business Rules Extraction
+# Análisis de dependencias
 
-## Instructions
-- Search domain services, controllers, validators, event handlers, configuration and tests.
-- Capture exact conditions, operators, constants, rounding, ordering and null handling.
-- Describe inputs, decisions, outputs and side effects.
-- Link each rule to source evidence and tests.
-- Mark business intent as inferred unless corroborated by domain documentation or an owner.
-- Do not alter code or execute transactions.
+## Instrucciones
 
-## Output
-Rule catalogue with IDs, functional area, trigger, condition, inputs, decision, outcome, exceptions, evidence, tests, confidence and validation questions.
+- Identifica manifiestos de dependencias, archivos de bloqueo, BOM, gestión de dependencias y declaraciones de plugins.
+- Separa las dependencias directas de las transitivas cuando la evidencia lo permita.
+- Registra versión, scope, origen/registro y procedencia de la gestión.
+- Identifica versiones duplicadas, conflictos de versiones, componentes aparentemente sin mantenimiento y restricciones de actualización.
+- No afirmes la existencia de un CVE sin evidencia fiable de un escáner o base de datos y sin confirmar que la versión analizada está afectada.
+- No actualices dependencias.
 
----
+## Resultado
 
-### Consolidated source capability: `integration-discovery`
-
-# Integration Discovery
-
-## Instructions
-- Inspect API definitions, HTTP clients, SDKs, messaging libraries, database drivers, file transfer and configuration.
-- Record target identifiers only when present; protect credentials and redact secrets.
-- Distinguish library presence/configuration from proven runtime use.
-- Capture protocol, direction, purpose, authentication indicators and retry/timeout evidence where available.
-- Do not contact external endpoints.
-
-## Output
-Integration catalogue: name/system (if evidenced), direction, protocol/technology, code/config references, security indicators, confidence and questions.
+Inventario de dependencias, conflictos relevantes, aspectos de ciclo de vida, restricciones de compatibilidad, evidencia y verificaciones recomendadas.
 
 ---
 
-### Consolidated source capability: `database-analysis`
+### Capacidad de origen consolidada: `architecture-documentation`
 
-# Database Analysis
+# Documentación de arquitectura
 
-## Instructions
-- Identify database drivers, ORM frameworks, SQL files, migration tools, schema definitions and datasource configuration.
-- Locate repositories/DAOs and representative query patterns.
-- Record transaction boundaries and database-specific constructs when visible.
-- Redact credentials and sensitive connection details.
-- Do not connect to databases or infer production schema beyond available artifacts.
+## Instrucciones
 
-## Output
-Persistence technology inventory, schema/migration assets, data access patterns, coupling risks, evidence and unknowns.
+- Utiliza únicamente evidencia verificada del descubrimiento y de la arquitectura.
+- Documenta componentes, responsabilidades, límites, dependencias, integraciones y persistencia.
+- Identifica explícitamente las relaciones inferidas o no verificadas.
+- Separa la arquitectura identificada en el repositorio de la arquitectura desplegada o de ejecución.
+- Mantén los diagramas sencillos y evita flechas o topologías especulativas.
+- Incluye alcance, supuestos y preguntas abiertas.
+
+## Resultado
+
+Visión general de la arquitectura, catálogo de componentes, vista de integraciones, resumen de dependencias, observaciones sobre datos/persistencia y código fuente del diagrama cuando se solicite.
 
 ---
 
-### Consolidated source capability: `security-analysis`
+### Capacidad de origen consolidada: `business-rules-extraction`
 
-# Security Analysis
+# Extracción de reglas de negocio
 
-## Instructions
-- Inspect dependency manifests, security-relevant configuration, authentication/authorization patterns, secrets handling and supplied scanner outputs.
-- Never print or reproduce secrets; redact sensitive values.
-- Treat scanner findings as evidence requiring scope/version validation.
-- Distinguish vulnerability, insecure configuration, code smell and missing evidence.
-- Do not run exploit code, attack endpoints or modify security controls.
-- Recommend remediation but do not apply it without explicit authorization.
+## Instrucciones
 
-## Output
-Finding ID, category, affected component/path, evidence, severity from source or reasoned assessment, confidence, potential impact, recommended remediation and validation required.
+- Busca en servicios de dominio, controladores, validadores, manejadores de eventos, configuración y pruebas.
+- Captura las condiciones, operadores, constantes, redondeos, ordenamientos y tratamiento de valores nulos exactos.
+- Describe entradas, decisiones, salidas y efectos secundarios.
+- Vincula cada regla con evidencia del código fuente y pruebas.
+- Considera que la intención de negocio es inferida, salvo que esté corroborada por documentación de dominio o por un responsable.
+- No modifiques código ni ejecutes transacciones.
+
+## Resultado
+
+Catálogo de reglas con ID, área funcional, disparador, condición, entradas, decisión, resultado, excepciones, evidencia, pruebas, nivel de confianza y preguntas de validación.
+
+---
+
+### Capacidad de origen consolidada: `integration-discovery`
+
+# Descubrimiento de integraciones
+
+## Instrucciones
+
+- Inspecciona definiciones de API, clientes HTTP, SDK, bibliotecas de mensajería, drivers de base de datos, transferencia de archivos y configuración.
+- Registra identificadores de destino únicamente cuando estén presentes; protege las credenciales y oculta los secretos.
+- Distingue la presencia/configuración de una biblioteca de su uso comprobado en tiempo de ejecución.
+- Captura protocolo, dirección, propósito, indicadores de autenticación y evidencia de reintentos/timeouts cuando esté disponible.
+- No contactes endpoints externos.
+
+## Resultado
+
+Catálogo de integraciones: nombre/sistema (si existe evidencia), dirección, protocolo/tecnología, referencias de código/configuración, indicadores de seguridad, nivel de confianza y preguntas.
+
+---
+
+### Capacidad de origen consolidada: `database-analysis`
+
+# Análisis de bases de datos
+
+## Instrucciones
+
+- Identifica drivers de base de datos, frameworks ORM, archivos SQL, herramientas de migración, definiciones de schema y configuración de datasource.
+- Localiza repositorios/DAOs y patrones representativos de consultas.
+- Registra límites transaccionales y construcciones específicas de la base de datos cuando sean visibles.
+- Oculta credenciales y detalles sensibles de conexión.
+- No te conectes a bases de datos ni infieras el schema de producción más allá de los artefactos disponibles.
+
+## Resultado
+
+Inventario de tecnologías de persistencia, artefactos de schema/migración, patrones de acceso a datos, riesgos de acoplamiento, evidencia e incógnitas.
+
+---
+
+### Capacidad de origen consolidada: `security-analysis`
+
+# Análisis de seguridad
+
+## Instrucciones
+
+- Inspecciona manifiestos de dependencias, configuración relevante para seguridad, patrones de autenticación/autorización, gestión de secretos y resultados de escáneres proporcionados.
+- Nunca imprimas ni reproduzcas secretos; oculta los valores sensibles.
+- Trata los hallazgos de los escáneres como evidencia que requiere validar el alcance y la versión afectada.
+- Distingue entre vulnerabilidad, configuración insegura, code smell y falta de evidencia.
+- No ejecutes código de explotación, ataques contra endpoints ni modifiques controles de seguridad.
+- Recomienda remediaciones, pero no las apliques sin autorización explícita.
+
+## Resultado
+
+ID del hallazgo, categoría, componente/ruta afectada, evidencia, severidad indicada por la fuente o evaluación razonada, nivel de confianza, impacto potencial, remediación recomendada y validación requerida.
