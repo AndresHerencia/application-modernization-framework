@@ -2,8 +2,9 @@
 
 ## Objetivo del framework
 
-- **Objetivo predeterminado y autoritativo del framework: Java 21 LTS.**
-- El objetivo está definido en `.copilot/agents/amf-java-modernization.agent.md`. Una propuesta estándar de modernización AMF selecciona implícitamente Java 21; no preguntar al desarrollador qué versión elegir.
+- **Stack objetivo predeterminado y autoritativo del framework: Java 21 LTS + Spring Boot 4.1.0.** Ambos valores están confirmados como target de modernización.
+- El objetivo está definido en `.copilot/agents/amf-java-modernization.agent.md`. Una propuesta estándar de modernización AMF selecciona implícitamente Java 21 y Spring Boot 4.1.0; no preguntar al desarrollador qué versiones elegir.
+- El parent POM, BOM, starters, catálogo de dependencias, plugins y demás restricciones corporativas están pendientes de confirmación. No inventarlos ni tratarlos como parte del target confirmado.
 - Si la aplicación ya utiliza Java 21, no generar un cambio de versión artificial.
 - Si ya utiliza una versión superior a Java 21 o existe una restricción autoritativa en conflicto, documentar el conflicto y solicitar una decisión; nunca degradar silenciosamente.
 - Todo cambio deliberado del objetivo debe sincronizarse entre el agente, el contexto, las skills, el reviewer y el README.
@@ -14,7 +15,9 @@ Distinguir source/target/release del compilador, JDK de toolchain del build, JDK
 
 ## Análisis requerido
 
-Inspeccionar declaraciones Java, toolchains, wrappers y plugins de Maven/Gradle, BOM, dependencias directas/transitivas, frameworks, servidores de aplicaciones, descriptores de despliegue, APIs JDBC/JMS/de proveedores y pruebas.
+Inspeccionar declaraciones Java, toolchains, wrappers y plugins de Maven/Gradle, parent POM, BOM, dependencias directas/transitivas, starters, frameworks, servidores de aplicaciones, descriptores de despliegue, APIs JDBC/JMS/de proveedores y pruebas. Comparar el stack observado con Java 21 LTS + Spring Boot 4.1.0. Identificar las convenciones corporativas confirmadas y mantener explícitas las que sigan pendientes.
+
+Para Spring Boot 4.1.0, evaluar según evidencia del repositorio la compatibilidad de Spring Framework, Spring Security, Spring Data, APIs Jakarta, contenedor servlet, bibliotecas de terceros y plugins. No convertir una posible incompatibilidad en un hecho sin verificarla.
 
 ## Política de compatibilidad y dependencias
 
