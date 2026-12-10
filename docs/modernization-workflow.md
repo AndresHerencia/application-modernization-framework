@@ -22,11 +22,11 @@ Explorar el problema y comprender el código base.
 Preparar los artefactos del cambio:
 
 - `proposal.md`
-- `specs/`
-- `design.md`
+- `design.md` (**obligatorio en todos los cambios**, con profundidad proporcional).
 - `tasks.md`
+- `specs/` cuando exista un cambio de comportamiento, contrato o capacidad observable. Si no hay cambios a nivel de especificación (por ejemplo, tooling, documentación o refactor sin cambio funcional), se permite declarar `skip_specs: true` en el change; esto no elimina las dependencias de `tasks` respecto de `specs` y `design`.
 
-Utilizar el contexto y los estándares de AMF para mantener consistencia con las políticas de modernización. La propuesta debe definir el alcance, las decisiones, los impactos y las tareas necesarias.
+Utilizar el contexto y los estándares de AMF para mantener consistencia con las políticas de modernización. La propuesta debe definir el alcance, las decisiones, los impactos y las tareas necesarias. No inventar especificaciones para satisfacer una validación estructural.
 
 ### 3. Aprobación
 
