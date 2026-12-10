@@ -14,7 +14,9 @@ Utiliza esta skill durante la exploración de OpenSpec, la preparación de propu
 - Registra rutas relativas al repositorio y referencias a líneas cuando estén disponibles.
 - Separa hechos confirmados, inferencias, hipótesis e incógnitas.
 - Mantén los resultados concisos y proporcionales al alcance de la modernización.
-- Prefiere actualizar los artefactos OpenSpec pertinentes en lugar de generar informes paralelos.
+- La exploración de OpenSpec es la etapa normal para realizar el assessment y establecer el baseline; no crear una fase ni un conjunto de documentos paralelos.
+- Registra los hallazgos directamente en los artefactos OpenSpec pertinentes. Un `assessment.md` es opcional y solo debe crearse cuando aporte valor concreto al análisis o a la trazabilidad; no es un entregable obligatorio.
+- Evalúa el stack frente al objetivo confirmado Java 21 LTS + Spring Boot 4.1.0 y separa ese target de los estándares corporativos todavía no confirmados.
 - Nunca expongas credenciales, tokens, datos personales ni valores de secretos.
 
 ## Procedimientos técnicos reutilizados
