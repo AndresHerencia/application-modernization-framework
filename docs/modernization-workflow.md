@@ -19,14 +19,16 @@ Explorar el problema y comprender el código base.
 
 ### 2. `/openspec-propose`
 
-Preparar los artefactos del cambio:
+Preparar los artefactos del change:
 
-- `proposal.md`
-- `design.md` (**obligatorio en todos los cambios**, con profundidad proporcional).
-- `tasks.md`
-- `specs/` cuando exista un cambio de comportamiento, contrato o capacidad observable. Si no hay cambios a nivel de especificación (por ejemplo, tooling, documentación o refactor sin cambio funcional), se permite declarar `skip_specs: true` en el change; esto no elimina las dependencias de `tasks` respecto de `specs` y `design`.
+- `proposal.md`.
+- `design.md`: **obligatorio en todos los changes**, con profundidad proporcional a su complejidad e impacto. Incluso los cambios simples deben evaluar el impacto y declarar explícitamente cuando no se identifica impacto arquitectónico relevante.
+- `tasks.md`.
+- `specs/` cuando exista un cambio de comportamiento, contrato o capacidad observable. Si no hay cambios que requieran especificación, se permite declarar `skip_specs: true` en la metadata del change.
 
-Utilizar el contexto y los estándares de AMF para mantener consistencia con las políticas de modernización. La propuesta debe definir el alcance, las decisiones, los impactos y las tareas necesarias. No inventar especificaciones para satisfacer una validación estructural.
+La opción `skip_specs: true` omite el artefacto `specs`; no elimina ni altera las dependencias declaradas por el schema para `tasks` respecto de `specs` y `design`. No se deben eliminar dependencias del schema para acomodar un caso particular.
+
+Utilizar el schema y los templates locales fijados por el repositorio de aplicación. Los templates proporcionan estructura; el schema y las reglas normativas definen las restricciones. No inventar especificaciones para satisfacer una validación estructural.
 
 ### 3. Aprobación
 
@@ -36,44 +38,49 @@ La exploración y la propuesta autorizan la planificación, pero **no autorizan 
 
 ### 4. `/openspec-apply-change`
 
-Implementar las tareas aprobadas de la especificación.
+Implementar las tareas aprobadas del change.
 
 - Limitar los cambios al alcance aprobado.
 - Apoyarse en `amf-java-modernization` y las skills pertinentes cuando aplique.
 - Preservar comportamiento, contratos e interfaces existentes salvo que el cambio haya sido aprobado explícitamente.
 - No introducir actualizaciones o refactorizaciones adicionales sin justificación y aprobación.
 
-### 5. `/openspec-verify-change`
+### 5. Verificación del change
 
-Comprobar que la implementación cumple la especificación.
+La verificación es una **etapa del workflow**, no un comando independiente garantizado por OpenSpec CLI. No asumir que existe o invocar `/openspec-verify-change` como slash command salvo que el entorno instalado lo proporcione expresamente.
 
-- Ejecutar las verificaciones, builds y pruebas aplicables.
-- Registrar evidencia real de ejecución.
+- Ejecutar la validación OpenSpec disponible para el change y, cuando corresponda, la validación estricta de changes archivados.
+- Ejecutar builds, pruebas y comprobaciones de regresión aplicables al alcance aprobado.
+- Registrar comandos realmente ejecutados, resultados y exit codes disponibles. Diferenciar comprobaciones planificadas de las ejecutadas.
 - Apoyarse en `amf-modernization-validation`.
-- Solicitar revisión independiente mediante `amf-modernization-reviewer`, que opera en modo de solo lectura.
+- Solicitar revisión independiente mediante `amf-modernization-reviewer`, que opera en modo de solo lectura cuando la delegación esté soportada.
 - Documentar defectos, limitaciones, supuestos y verificaciones no ejecutadas.
+
+Una validación estructural de OpenSpec no sustituye el build ni las pruebas de la aplicación. Del mismo modo, `mvn clean test` no debe describirse como `mvn clean verify`: informar exactamente el ciclo Maven ejecutado.
 
 ### 6. `/openspec-archive-change`
 
-Archivar el cambio una vez completado, verificado y aceptado. El archivo cierra el ciclo de vida del cambio en OpenSpec y conserva la trazabilidad de lo especificado e implementado.
+Archivar el change una vez implementado, verificado y aceptado. El archive cierra el ciclo de vida del change en OpenSpec y conserva la trazabilidad de lo especificado e implementado.
 
 ## Responsabilidades
 
 | Elemento | Responsabilidad |
 |---|---|
-| OpenSpec | Ciclo de vida del cambio y artefactos de especificación |
+| OpenSpec | Ciclo de vida del change y artefactos de especificación |
 | AMF | Agentes, skills, contexto y estándares reutilizables |
 | GitHub Copilot | Interacción del desarrollador y ejecución del workflow |
 | Desarrollador/equipo | Análisis crítico, aprobación de alcance, ejecución y aceptación |
 
 ## Controles obligatorios
 
-- OpenSpec es la fuente de verdad del cambio.
+- OpenSpec es la fuente de verdad del change.
 - AMF complementa el flujo; no lo duplica.
+- `design.md` es obligatorio en todos los changes; su profundidad es proporcional.
 - Solo se implementan tareas aprobadas.
 - La revisión independiente debe mantenerse separada de la implementación.
 - Las conclusiones deben distinguir resultados verificados, supuestos, incógnitas y pruebas no ejecutadas.
 - Las evidencias de build y pruebas deben corresponder a ejecuciones reales.
+- No afirmar que se utilizó individualmente una skill, agente o template si no existe evidencia de esa invocación.
 
 ## Aplicación sobre repositorios del cliente
 
