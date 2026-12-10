@@ -1,37 +1,37 @@
 # Application Modernization Framework (AMF)
 
-AMF provides reusable AI-assisted application modernization assets, including agents, skills, context, and GitHub Copilot instructions.
+AMF proporciona activos reutilizables para apoyar la modernización de aplicaciones mediante IA: agentes, skills, contexto e instrucciones para GitHub Copilot.
 
-## Install on Windows
+## Instalación en Windows
 
-Open **CMD** and run this single command:
+Abre **CMD** y ejecuta este único comando:
 
 ```bat
 curl.exe -fsSL https://raw.githubusercontent.com/AndresHerencia/application-modernization-framework/main/installer/bootstrap.cmd -o "%TEMP%\amf-install.cmd" && call "%TEMP%\amf-install.cmd"
 ```
 
-The bootstrap script downloads the latest stable GitHub Release assets over HTTPS without Git, GitHub CLI, or GitHub authentication. It verifies the package against the published SHA-256 checksum, extracts it, and invokes `installer\install.cmd`.
+El script de bootstrap descarga por HTTPS los activos de la última GitHub Release estable, sin requerir Git, GitHub CLI ni autenticación en GitHub. Verifica el paquete contra el checksum SHA-256 publicado, lo extrae y ejecuta `installer\install.cmd`.
 
-**Requirements:** Windows 10/11 with `curl.exe`, `tar.exe`, `powershell.exe`, `robocopy.exe`, and `reg.exe` available. Installation is per-user and does not require administrator privileges.
+**Requisitos:** Windows 10/11 con `curl.exe`, `tar.exe`, `powershell.exe`, `robocopy.exe` y `reg.exe` disponibles. La instalación es por usuario y no requiere privilegios de administrador.
 
-## Installation scope
+## Ubicación de instalación
 
-Assets are installed into:
+Los activos se instalan en:
 
 - `%USERPROFILE%\.copilot\agents`
 - `%USERPROFILE%\.copilot\context`
 - `%USERPROFILE%\.agents\skills`
 - `%USERPROFILE%\.copilot\copilot-instructions.md`
-- `%USERPROFILE%\.amf` (version, manifest, and management commands)
+- `%USERPROFILE%\.amf` (versión, manifiesto y comandos de administración)
 
-The installer does not overwrite existing agent/context files, skill folders, or a global `copilot-instructions.md`. It also stops if `%USERPROFILE%\.amf` already exists, avoiding a mix of management files from different installations. Review any reported conflict before proceeding; do not delete the entire `.agents` or `.copilot` directory.
+El instalador no sobrescribe archivos existentes de agentes o contexto, carpetas de skills ni un archivo global `copilot-instructions.md`. También se detiene si ya existe `%USERPROFILE%\.amf`, para evitar mezclar archivos de administración de distintas instalaciones. Revisa cualquier conflicto informado antes de continuar; no elimines las carpetas completas `.agents` o `.copilot`.
 
-## Installed commands
+## Comandos disponibles
 
 - `amf version`
 - `amf validate`
 - `amf uninstall`
 
-Open a new CMD window after installation if `amf` is not recognized. The `amf update` command is intentionally disabled in this build; updates are performed by installing a new release after the existing installation has been safely handled.
+Si el comando `amf` no se reconoce, abre una nueva ventana de CMD después de la instalación. El comando `amf update` está deshabilitado intencionalmente en esta versión; para actualizar, instala una nueva release después de gestionar de forma segura la instalación existente.
 
-See [Distribution and installation details](distribution/README-DISTRIBUTION.md).
+Consulta los [detalles de distribución e instalación](distribution/README-DISTRIBUTION.md).
