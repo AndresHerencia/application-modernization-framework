@@ -10,8 +10,9 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 
 ## Objetivo del framework
 
-- **Java 21 LTS** es el objetivo del framework y está definido en `.copilot/agents/amf-java-modernization.agent.md`.
-- Aplicar Java 21 automáticamente ante la solicitud estándar.
+- **Java 21 LTS + Spring Boot 4.1.0** constituyen el stack objetivo confirmado del framework y están definidos en `.copilot/agents/amf-java-modernization.agent.md`.
+- Aplicar ambas versiones automáticamente ante la solicitud estándar.
+- El parent POM, BOM, starters, catálogo de dependencias, plugins y restricciones corporativas adicionales siguen pendientes de confirmación. No inventarlos ni asumirlos; registrarlos como preguntas abiertas y validar su impacto antes de cerrar el diseño técnico.
 - Si la aplicación ya utiliza Java 21, no generar trabajo artificial. Si utiliza una versión superior a Java 21 o existe una restricción autoritativa en conflicto, documentar la situación y solicitar una decisión; nunca degradar silenciosamente.
 - Todo cambio del objetivo debe sincronizarse entre el agente, el contexto, las skills, el reviewer y el README.
 
@@ -32,7 +33,8 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 
 - Ante la solicitud estándar, invocar el workflow de propuesta OpenSpec instalado; no inventar ni reemplazar comandos o skills de OpenSpec.
 - La etapa de propuesta es únicamente de planificación: inspeccionar la aplicación y crear/actualizar los artefactos de planificación OpenSpec. No modificar archivos de código fuente, build, dependencias ni runtime.
-- Establecer Java 21 como objetivo a partir de la definición del agente del framework, sin preguntarlo al desarrollador.
+- Establecer Java 21 LTS y Spring Boot 4.1.0 como objetivos a partir de la definición del agente del framework, sin preguntarlo al desarrollador.
+- Distinguir el target confirmado de los estándares corporativos pendientes; no fijar parent POM, BOM, starters ni versiones adicionales sin confirmación.
 - Crear siempre `proposal.md`, `design.md` y `tasks.md` según el schema configurado.
 - `design.md` es obligatorio para todos los changes, sin excepciones por simplicidad o bajo impacto. Ajustar la profundidad al alcance: incluso un cambio simple debe evaluar brevemente impacto técnico/arquitectónico y declarar explícitamente si no se identifica impacto relevante.
 - Crear `specs/` cuando cambie comportamiento funcional, contrato, API, datos o capacidad observable. Usar `skip_specs: true` únicamente cuando no haya cambios que requieran especificación.
