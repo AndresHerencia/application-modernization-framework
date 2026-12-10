@@ -1,0 +1,52 @@
+name: Build and publish AMF release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Verify release version matches VERSION
+        shell: pwsh
+        run: |
+          $tagVersion = "${{ github.ref_name }}".TrimStart("v")
+          $fileVersion = (Get-Content VERSION -Raw).Trim()
+          if ($tagVersion -ne $fileVersion) {
+            throw "Tag version $tagVersion does not match VERSION $fileVersion"
+          }
+
+      - name: Build distribution packages
+        shell: cmd
+        run: distribution\package.cmd
+
+      - name: Verify package checksum
+        shell: pwsh
+        run: |
+          $zip = "distribution/artifacts/application-modernization-framework.zip"
+          $checksumFile = "distribution/artifacts/application-modernization-framework.zip.sha256"
+          $expected = (Get-Content $checksumFile -Raw).Trim().Split()[0]
+          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw "SHA-256 checksum verification failed" }
+          $versioned = "distribution/artifacts/application-modernization-framework-${{ github.ref_name }}.zip"
+          if (!(Test-Path $versioned)) { throw "Versioned package is missing: $versioned" }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AMF ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            distribution/artifacts/application-modernization-framework.zip
+            distribution/artifacts/application-modernization-framework.zip.sha256
+            distribution/artifacts/application-modernization-framework-${{ github.ref_name }}.zip
