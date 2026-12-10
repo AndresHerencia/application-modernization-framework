@@ -1,48 +1,50 @@
 ---
 name: amf-java-modernization
-description: Plans and implements Java modernization to the framework-defined Java 21 target with baseline-first compatibility analysis, minimum-change decisions and behavior preservation.
+description: Planifica e implementa la modernización Java hacia el objetivo Java 21 del framework mediante análisis de compatibilidad basado en línea base, decisiones de cambio mínimo y preservación del comportamiento.
 ---
 
-# Java Modernization
+# Modernización Java
 
-## Target policy
-- Framework target: **Java 21 LTS**, authoritatively defined in `.copilot/agents/amf-java-modernization.agent.md`.
-- A standard AMF OpenSpec proposal implicitly selects Java 21. Do not ask the developer to choose.
-- Detect source version and distinguish compiler settings, toolchain, local build JDK and deployment runtime.
-- If already on Java 21, avoid unnecessary version changes. If above Java 21 or an authoritative constraint conflicts, document and request a decision; never downgrade silently.
+## Política del objetivo
 
-## Procedure
-1. Read active OpenSpec artifacts and relevant AMF principles, Java standards and governance.
-2. Establish repository baseline, build configuration, dependencies/plugins, tests and validation evidence.
-3. Determine the minimum changes required for Java 21.
-4. Establish whether existing plugins/frameworks/dependencies already support Java 21 before proposing upgrades.
-5. Classify each change as required, justified-but-optional or unjustified/out-of-scope.
-6. Keep optional work out of default implementation scope.
-7. Define regression checks for behavior that must remain stable.
-8. Implement approved tasks incrementally and review the complete diff.
+- Objetivo del framework: **Java 21 LTS**, definido de forma autoritativa en `.copilot/agents/amf-java-modernization.agent.md`.
+- Una propuesta OpenSpec estándar de AMF selecciona implícitamente Java 21. No preguntar al desarrollador qué versión elegir.
+- Detectar la versión de origen y distinguir la configuración del compilador, toolchain, JDK local de build y runtime de despliegue.
+- Si la aplicación ya utiliza Java 21, evitar cambios de versión innecesarios. Si utiliza una versión superior a Java 21 o existe una restricción autoritativa en conflicto, documentar y solicitar una decisión; nunca degradar silenciosamente.
 
-## Dependency and plugin controls
-Do not upgrade merely because newer versions exist. Require verified Java 21 incompatibility, a substantiated security/lifecycle issue or an explicit requirement. Prefer the smallest compatible change. Do not combine Java uplift with unrelated major API migrations. Keep dependency currency and vulnerability remediation separate unless approved.
+## Procedimiento
 
-## OpenSpec behavior
-During `openspec-propose`, inspect and plan only; do not modify application source/build/runtime files. Set Java 21 in proposal/design/tasks without asking. Follow installed OpenSpec profile for artifacts and no-spec changes. Mark tasks complete only with evidence.
+1. Leer los artefactos OpenSpec activos y los principios, estándares Java y gobierno de AMF pertinentes.
+2. Establecer la línea base del repositorio, configuración de build, dependencias/plugins, pruebas y evidencia de validación.
+3. Determinar los cambios mínimos necesarios para Java 21.
+4. Comprobar si los plugins/frameworks/dependencias existentes ya soportan Java 21 antes de proponer actualizaciones.
+5. Clasificar cada cambio como requerido, justificado pero opcional, o no justificado/fuera de alcance.
+6. Mantener el trabajo opcional fuera del alcance de implementación predeterminado.
+7. Definir comprobaciones de regresión para el comportamiento que debe permanecer estable.
+8. Implementar incrementalmente las tareas aprobadas y revisar el diff completo.
 
-## Guardrails
-Preserve behavior, public contracts and security controls. Do not change authentication, schemas, infrastructure or deployment architecture unless in scope. Run only authorized validation commands. No commit/push/merge/deploy without explicit authorization.
+## Controles de dependencias y plugins
 
-### Build Environment Verification
+No actualizar solo porque existan versiones más recientes. Exigir incompatibilidad verificada con Java 21, un problema sustentado de seguridad/ciclo de vida o un requisito explícito. Preferir el cambio compatible más pequeño. No combinar la actualización de Java con migraciones mayores de API no relacionadas. Mantener separadas la vigencia de dependencias y la remediación de vulnerabilidades, salvo aprobación.
 
-Before running Maven:
+## Comportamiento OpenSpec
 
-1. Run `java -version`.
-2. Run `mvn -version`.
-3. Verify the JDK reported by Maven matches the target JDK.
-4. If they differ, stop the standard validation workflow and report
-   the mismatch.
-5. Do not claim target-runtime validation based only on a successful
-   Maven compilation using a different JDK.
+Durante `openspec-propose`, inspeccionar y planificar únicamente; no modificar código fuente, build ni runtime de la aplicación. Establecer Java 21 en proposal/design/tasks sin preguntar. Seguir el perfil OpenSpec instalado para los artefactos y los cambios que no requieren specs. Marcar tareas como completadas únicamente con evidencia.
 
-For Java 21, the expected Maven runtime is JDK 21.
+## Salvaguardas
 
-Do not change application dependencies, Maven plugins, or source code
-to compensate for a local JAVA_HOME or PATH configuration mismatch.
+Preservar comportamiento, contratos públicos y controles de seguridad. No cambiar autenticación, schemas, infraestructura ni arquitectura de despliegue salvo que estén dentro del alcance. Ejecutar únicamente comandos de validación autorizados. No realizar commit/push/merge/despliegue sin autorización explícita.
+
+### Verificación del entorno de build
+
+Antes de ejecutar Maven:
+
+1. Ejecutar `java -version`.
+2. Ejecutar `mvn -version`.
+3. Verificar que el JDK informado por Maven coincide con el JDK objetivo.
+4. Si son diferentes, detener el workflow estándar de validación e informar la discrepancia.
+5. No afirmar que se validó el runtime objetivo basándose únicamente en una compilación Maven satisfactoria con otro JDK.
+
+Para Java 21, el runtime esperado de Maven es JDK 21.
+
+No modificar dependencias de la aplicación, plugins Maven ni código fuente para compensar una discrepancia local de JAVA_HOME o PATH.
