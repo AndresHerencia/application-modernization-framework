@@ -1,37 +1,44 @@
-# Modernization Governance
+# Gobierno de la modernización
 
-Authoritative approval, evidence, scope and lifecycle criteria for all framework agents and skills.
+Criterios autoritativos de aprobación, evidencia, alcance y ciclo de vida para todos los agentes y skills del framework.
 
-## OpenSpec is the lifecycle authority
-- OpenSpec owns the change lifecycle and artifacts.
-- AMF contributes reusable methods, target policy and review criteria.
-- Do not create a parallel orchestrator or lifecycle.
-- Proposal/design/spec/tasks describe intended work; they do not authorize implementation.
+## OpenSpec es la autoridad del ciclo de vida
 
-## Standard developer request
+- OpenSpec administra el ciclo de vida y los artefactos de cada change.
+- AMF aporta métodos reutilizables, políticas de objetivos y criterios de revisión.
+- No crear un orquestador ni un ciclo de vida paralelo.
+- Los artefactos proposal/design/spec/tasks describen el trabajo previsto; no autorizan su implementación.
+
+## Solicitud estándar del desarrollador
+
 `openspec-propose actualizar aplicacion java segun el framework de modernizacion de aplicaciones`
 
-This request means:
-- Prepare an OpenSpec proposal using AMF.
-- Apply **Java 21 LTS** because it is defined by the AMF Java modernization agent.
-- Do not ask the developer to choose Java target, agent, skill or context.
-- Inspect the repository and establish its baseline.
-- Create/update OpenSpec planning artifacts only; do not modify application source/build/dependency/runtime files during proposal.
-- Document higher existing targets, authoritative conflicts, missing deployment-runtime evidence and other genuine decision points.
+Esta solicitud significa:
 
-## Approval boundaries
-Obtain explicit human approval before modifying application source, build files, dependencies or runtime configuration; changing security, persistence or externally visible behavior; executing external/destructive/costly/production-impacting commands; or committing, pushing, merging, publishing or deploying. Approval must identify scope. A generic proposal request authorizes planning, not implementation. Stop for genuine unresolved scope/impact conflicts.
+- Preparar una propuesta OpenSpec utilizando AMF.
+- Aplicar **Java 21 LTS**, porque está definido por el agente de modernización Java de AMF.
+- No preguntar al desarrollador qué versión objetivo de Java, agente, skill o contexto debe utilizar.
+- Inspeccionar el repositorio y establecer su línea base.
+- Crear o actualizar únicamente los artefactos de planificación OpenSpec; no modificar código fuente, build, dependencias ni runtime durante la propuesta.
+- Documentar objetivos existentes superiores, restricciones autoritativas en conflicto, falta de evidencia del runtime de despliegue y otros puntos que requieran una decisión real.
 
-## Minimum-change governance
-- Classify every proposed change as required, justified-but-optional or unjustified/out-of-scope.
-- Only required changes enter default implementation tasks.
-- Optional improvements require separate explicit approval.
-- Exclude unjustified changes.
-- Dependency/plugin upgrades require verified incompatibility, security/lifecycle evidence or an explicit requirement.
-- Mark tasks complete only with execution evidence.
+## Límites de aprobación
 
-## Evidence and traceability
-Support findings with repository paths/lines, test output, CI or authoritative references. Record baseline branch/commit and working-tree state where relevant. Separate facts, assumptions, hypotheses and pending decisions. Review the complete diff. Report exact commands and actual results; never claim unexecuted checks. Record limitations and residual risks.
+Obtener aprobación humana explícita antes de modificar código fuente de la aplicación, archivos de build, dependencias o configuración de runtime; cambiar seguridad, persistencia o comportamiento observable externamente; ejecutar comandos externos, destructivos, costosos o con impacto en producción; o realizar commits, push, merges, publicaciones o despliegues. La aprobación debe identificar el alcance. Una solicitud genérica de propuesta autoriza la planificación, no la implementación. Detenerse ante conflictos reales de alcance o impacto que sigan sin resolver.
 
-## Documentation discipline
-Prefer OpenSpec artifacts and follow the installed OpenSpec profile. Generate standalone reports only when governance/risk requires them. Keep documentation proportionate and avoid duplication.
+## Gobierno de cambios mínimos
+
+- Clasificar cada cambio propuesto como requerido, justificado pero opcional, o no justificado/fuera de alcance.
+- Solo los cambios requeridos forman parte de las tareas predeterminadas de implementación.
+- Las mejoras opcionales requieren aprobación explícita por separado.
+- Excluir los cambios no justificados.
+- Las actualizaciones de dependencias/plugins requieren evidencia de incompatibilidad, seguridad, ciclo de vida o un requisito explícito.
+- Marcar tareas como completadas únicamente cuando exista evidencia de ejecución.
+
+## Evidencia y trazabilidad
+
+Respaldar los hallazgos con rutas y líneas del repositorio, salidas de pruebas, CI o referencias autorizadas. Registrar la rama/commit de línea base y el estado del árbol de trabajo cuando corresponda. Separar hechos, supuestos, hipótesis y decisiones pendientes. Revisar el diff completo. Informar los comandos exactos y sus resultados reales; nunca afirmar que se ejecutaron comprobaciones que no se realizaron. Registrar limitaciones y riesgos residuales.
+
+## Disciplina documental
+
+Priorizar los artefactos OpenSpec y seguir el perfil OpenSpec instalado. Generar informes independientes solo cuando lo exijan el gobierno o el riesgo. Mantener la documentación proporcional y evitar duplicaciones.
