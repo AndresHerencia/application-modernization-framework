@@ -1,61 +1,61 @@
-# AMF distribution and release procedure
+# Procedimiento de distribución y publicación de AMF
 
-## Runtime prerequisites
+## Requisitos del entorno de ejecución
 
-The end-user installation target is Windows 10/11. The following built-in utilities must be available on `PATH`:
+El destino de instalación para usuarios finales es Windows 10/11. Las siguientes utilidades integradas deben estar disponibles en `PATH`:
 
-- `curl.exe` — downloads the public release assets over HTTPS
-- `tar.exe` — extracts the ZIP package
-- `powershell.exe` — calculates SHA-256 hashes using `Get-FileHash`
-- `robocopy.exe` — copies skill directories
-- `reg.exe` — adds the per-user AMF command directory to the user PATH
+- `curl.exe`: descarga los activos de la release pública mediante HTTPS.
+- `tar.exe`: extrae el paquete ZIP.
+- `powershell.exe`: calcula hashes SHA-256 mediante `Get-FileHash`.
+- `robocopy.exe`: copia los directorios de skills.
+- `reg.exe`: agrega el directorio de comandos de AMF al `PATH` del usuario.
 
-Git, GitHub CLI, Git installation, administrator privileges, and GitHub authentication are not required for end-user installation.
+La instalación para usuarios finales no requiere Git, GitHub CLI, instalación de Git, privilegios de administrador ni autenticación en GitHub.
 
-## Bootstrap flow
+## Flujo de bootstrap
 
-The documented one-line command downloads `installer/bootstrap.cmd` from the public `main` branch. Bootstrap then:
+El comando de una sola línea documentado descarga `installer/bootstrap.cmd` desde la rama pública `main`. A continuación, bootstrap:
 
-1. Downloads `application-modernization-framework.zip` and `application-modernization-framework.zip.sha256` from the latest GitHub Release.
-2. Verifies the ZIP's SHA-256 checksum before extraction.
-3. Extracts the package with Windows `tar.exe`.
-4. Checks for the required package entry points and calls `installer/install.cmd`.
-5. Removes its temporary working directory and returns the installer's exit code.
+1. Descarga `application-modernization-framework.zip` y `application-modernization-framework.zip.sha256` desde la última GitHub Release.
+2. Verifica el checksum SHA-256 del ZIP antes de extraerlo.
+3. Extrae el paquete mediante `tar.exe` de Windows.
+4. Comprueba que estén presentes los puntos de entrada requeridos y ejecuta `installer/install.cmd`.
+5. Elimina su directorio temporal de trabajo y devuelve el código de salida del instalador.
 
-The latest GitHub Release must contain these exact asset names:
+La última GitHub Release debe contener exactamente estos nombres de activos:
 
 - `application-modernization-framework.zip`
 - `application-modernization-framework.zip.sha256`
 
-The checksum file contains the 64-character SHA-256 value as its first token.
+El archivo de checksum contiene el valor SHA-256 de 64 caracteres como primer elemento.
 
-## Build release assets
+## Generar los activos de una release
 
-From a Windows CMD session at the repository root, run:
+Desde una sesión CMD de Windows ubicada en la raíz del repositorio, ejecuta:
 
 ```bat
 distribution\package.cmd
 ```
 
-The script stages `.agents`, `.copilot`, `.github`, `installer`, and `VERSION`, then creates three files under `distribution\artifacts`:
+El script prepara `.agents`, `.copilot`, `.github`, `installer` y `VERSION`; después genera tres archivos en `distribution\artifacts`:
 
-- `application-modernization-framework-v{VERSION}.zip` — versioned archive for traceability
-- `application-modernization-framework.zip` — stable asset consumed by bootstrap
-- `application-modernization-framework.zip.sha256` — checksum consumed by bootstrap
+- `application-modernization-framework-v{VERSION}.zip`: archivo versionado para trazabilidad.
+- `application-modernization-framework.zip`: activo estable consumido por bootstrap.
+- `application-modernization-framework.zip.sha256`: checksum consumido por bootstrap.
 
-For each GitHub Release, upload the stable ZIP and its checksum file. The versioned ZIP may also be uploaded as a traceable release asset. Publish the release only after verifying the generated ZIP and checksum and completing an end-to-end installation test.
+Para cada GitHub Release, carga el ZIP estable y su archivo de checksum. También se puede cargar el ZIP versionado como activo de release para trazabilidad. Publica la release únicamente después de verificar el ZIP y el checksum generados y completar una prueba de instalación de extremo a extremo.
 
-## Installation scope and safety
+## Alcance y seguridad de la instalación
 
-Installation is per Windows user and does not require administrator privileges. Assets are installed under `%USERPROFILE%\.copilot`, `%USERPROFILE%\.agents`, and `%USERPROFILE%\.amf`.
+La instalación es por usuario de Windows y no requiere privilegios de administrador. Los activos se instalan bajo `%USERPROFILE%\.copilot`, `%USERPROFILE%\.agents` y `%USERPROFILE%\.amf`.
 
-- Existing agent/context files, skill directories, or global Copilot instructions cause a conflict; they are not overwritten or merged.
-- An existing `%USERPROFILE%\.amf` management directory also causes the installer to stop rather than mix installation metadata.
-- The manifest records each managed file path and SHA-256 hash.
-- Validation checks all registered files against their recorded hashes.
-- Uninstall removes only unchanged registered files and preserves modified files.
-- `amf update` remains intentionally disabled; no in-place update or overwrite behavior is advertised.
+- Si existen archivos de agentes o contexto, directorios de skills o instrucciones globales de Copilot, se informa un conflicto; no se sobrescriben ni combinan.
+- Si ya existe el directorio de administración `%USERPROFILE%\.amf`, el instalador se detiene en lugar de mezclar metadatos de instalaciones distintas.
+- El manifiesto registra la ruta y el hash SHA-256 de cada archivo administrado.
+- La validación comprueba todos los archivos registrados contra los hashes almacenados.
+- La desinstalación elimina únicamente los archivos registrados que no hayan cambiado y conserva los modificados.
+- `amf update` permanece deshabilitado intencionalmente; no se anuncia ninguna capacidad de actualización o sobrescritura en el sitio.
 
-## Acceptance evidence
+## Evidencia de aceptación
 
-The Windows acceptance test for package version 9.0.3 passed: package checksum, extraction, isolated installation, version reporting, validation of all nine managed files (including all three skills), duplicate-install protection, and safe uninstall behavior. The test preserved modified files and did not change the real user profile or user PATH.
+La prueba de aceptación de Windows para el paquete 9.0.3 finalizó satisfactoriamente: checksum del paquete, extracción, instalación aislada, consulta de versión, validación de los nueve archivos administrados (incluidas las tres skills), protección contra instalaciones duplicadas y desinstalación segura. La prueba conservó los archivos modificados y no alteró el perfil real ni el `PATH` del usuario.
