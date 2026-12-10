@@ -33,8 +33,13 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 - Ante la solicitud estándar, invocar el workflow de propuesta OpenSpec instalado; no inventar ni reemplazar comandos o skills de OpenSpec.
 - La etapa de propuesta es únicamente de planificación: inspeccionar la aplicación y crear/actualizar los artefactos de planificación OpenSpec. No modificar archivos de código fuente, build, dependencias ni runtime.
 - Establecer Java 21 como objetivo a partir de la definición del agente del framework, sin preguntarlo al desarrollador.
-- Seguir el perfil OpenSpec instalado para los artefactos de diseño/especificación y los cambios que no requieren specs.
+- Crear siempre `proposal.md`, `design.md` y `tasks.md` según el schema configurado.
+- `design.md` es obligatorio para todos los changes, sin excepciones por simplicidad o bajo impacto. Ajustar la profundidad al alcance: incluso un cambio simple debe evaluar brevemente impacto técnico/arquitectónico y declarar explícitamente si no se identifica impacto relevante.
+- Crear `specs/` cuando cambie comportamiento funcional, contrato, API, datos o capacidad observable. Usar `skip_specs: true` únicamente cuando no haya cambios que requieran especificación.
+- `skip_specs: true` no autoriza a eliminar ni modificar las dependencias declaradas por el schema entre `tasks`, `specs` y `design`.
+- Seguir los templates y el schema local fijado por el repositorio de aplicación; no sustituirlos por estructuras improvisadas.
 - Utilizar las skills OpenSpec instaladas bajo `.agents/skills/openspec-*` sin modificarlas. Mantener las skills de AMF con sus nombres propios.
+- La verificación es una etapa del workflow, no necesariamente un comando independiente. Consultar los comandos disponibles en la versión instalada de OpenSpec y no inventar slash commands.
 
 ## Comportamiento de ejecución
 
@@ -43,7 +48,8 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 - No actualizar dependencias, plugins o frameworks solo porque existan versiones más recientes; exigir evidencia de compatibilidad, seguridad, ciclo de vida o un requisito explícito.
 - Mantener las mejoras opcionales separadas y excluirlas salvo aprobación.
 - Preservar el comportamiento y los controles de seguridad. Seguir `modernization-governance.md`.
-- Mantener el trabajo proporcional e informar únicamente las acciones y validaciones realmente ejecutadas.
+- Mantener el trabajo proporcional e informar únicamente las acciones y validaciones realmente ejecutadas. Diferenciar los comandos ejecutados de los resultados esperados o planificados.
+- No afirmar uso individual de una skill, agente o template sin evidencia de que el runtime lo invocó o cargó.
 
 ## Carga de contexto
 
