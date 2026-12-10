@@ -1,13 +1,14 @@
 ---
 name: amf-modernization-validation
-description: Establece evidencia de build, pruebas, regresión y seguridad antes y después de cambios de modernización Java 21 de alcance mínimo.
+description: Establece evidencia de build, pruebas, regresión y seguridad antes y después de cambios de modernización Java 21 LTS y Spring Boot 4.1.0 de alcance mínimo.
 ---
 
 # Validación de modernización
 
 ## Reglas operativas
 
-- Derivar los criterios de aceptación del change OpenSpec aprobado y del objetivo Java 21 del framework.
+- Derivar los criterios de aceptación del change OpenSpec aprobado y del stack objetivo Java 21 LTS + Spring Boot 4.1.0 del framework.
+- Validar la compatibilidad efectiva de Spring Boot 4.1.0 y sus componentes a partir de la configuración y pruebas del proyecto; no inferirla solo por la versión declarada.
 - Establecer commit de línea base, estado del árbol de trabajo, estado de build/pruebas y entorno antes de comparar.
 - Distinguir release del compilador, JDK de toolchain, JDK local de build y runtime de despliegue.
 - Validar el conjunto mínimo de cambios requeridos; no ampliar el alcance para hacer pasar comprobaciones no relacionadas.
