@@ -5,7 +5,7 @@ description: Construye una comprensión de una aplicación Java basada en eviden
 
 # Análisis de aplicaciones
 
-Utiliza esta skill durante la exploración de OpenSpec, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al objetivo Java 21 del framework; no preguntes al desarrollador qué objetivo debe seleccionar.
+Utiliza esta skill durante la exploración de OpenSpec, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al stack objetivo Java 21 LTS + Spring Boot 4.1.0; no preguntes al desarrollador qué objetivos debe seleccionar. Identifica por separado los estándares corporativos pendientes (parent POM, BOM, starters, catálogo y restricciones) sin asumir su existencia.
 
 ## Reglas operativas
 
