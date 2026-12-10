@@ -17,6 +17,8 @@ description: Establece evidencia de build, pruebas, regresión y seguridad antes
 - Nunca afirmar que una comprobación pasó si no se ejecutó y finalizó satisfactoriamente.
 - Comparar el comportamiento observable cuando puedan verse afectados APIs, serialización, errores, transacciones, seguridad o salida CLI.
 - Registrar en OpenSpec riesgos residuales, comprobaciones no disponibles y limitaciones.
+- No tratar una etapa conceptual de verificación como un comando OpenSpec disponible: consultar la CLI instalada y utilizar sus comandos reales.
+- No equiparar validación estructural de OpenSpec con validación de build, pruebas o runtime de la aplicación.
 
 ## Estrategia de regresión
 
@@ -28,21 +30,24 @@ description: Establece evidencia de build, pruebas, regresión y seguridad antes
 
 ### Criterios de validación de toolchain Java
 
-Para una modernización Java 21, la validación debe demostrar:
+Para una modernización Java 21, evaluar y reportar por separado los siguientes criterios:
 
-- [ ] `java -version` informa JDK 21.
-- [ ] `mvn -version` informa JDK 21.
-- [ ] La compilación Maven utiliza `release 21`.
-- [ ] Las pruebas Maven se ejecutan satisfactoriamente bajo JDK 21.
-- [ ] `mvn clean verify` finaliza satisfactoriamente.
-- [ ] El runtime de despliegue se confirma de forma independiente como Java 21.
+- [ ] `java -version` identifica el JDK resuelto por el shell; confirmar que es JDK 21 cuando ese sea el entorno esperado.
+- [ ] `mvn -version` identifica el JDK que ejecuta Maven; para la validación estándar Java 21 debe ser JDK 21.
+- [ ] La configuración y el log del compilador demuestran `release 21`.
+- [ ] Las pruebas Maven finalizan satisfactoriamente bajo el JDK identificado.
+- [ ] Ejecutar `mvn clean verify` cuando el alcance y el proyecto lo requieran; no inferir este resultado a partir de `mvn clean test`.
+- [ ] El runtime de despliegue se confirma de forma independiente como Java 21 cuando esté dentro del alcance o sea un gate de release.
 
 Si Maven se ejecuta con otro JDK, el build puede aportar evidencia de compatibilidad del compilador, pero no debe reportarse como validación completa del runtime Java 21.
+
+Un resultado satisfactorio de `mvn clean test` acredita ese ciclo de build y pruebas, no la ejecución de las fases adicionales de `verify`. Informar siempre el comando exacto ejecutado. No marcar `mvn clean verify` como satisfactorio si no se ejecutó.
 
 El informe de validación debe identificar explícitamente:
 
 - Objetivo del compilador.
 - JDK de ejecución de Maven.
-- JDK de ejecución de pruebas.
-- Resultados de build y pruebas.
+- JDK de ejecución de pruebas, si puede determinarse.
+- Comandos exactos de build y pruebas, resultados y exit codes disponibles.
 - Estado de verificación del runtime de despliegue.
+- Comprobaciones planificadas que no se ejecutaron y sus motivos.
