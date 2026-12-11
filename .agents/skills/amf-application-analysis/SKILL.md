@@ -5,7 +5,7 @@ description: Construye una comprensión de una aplicación Java basada en eviden
 
 # Análisis de aplicaciones
 
-Utiliza esta skill durante la exploración de OpenSpec, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al stack objetivo Java 21 LTS + Spring Boot 4.1.0; no preguntes al desarrollador qué objetivos debe seleccionar. Identifica por separado los estándares corporativos pendientes (parent POM, BOM, starters, catálogo y restricciones) sin asumir su existencia.
+Utiliza esta skill durante `/openspec-explore`, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. La obligatoriedad y el nombre del artefacto de assessment los determina el schema OpenSpec configurado para el proyecto; cuando el schema declare `assessment.md` obligatorio, debes generarlo durante Explore usando su template. No lo sustituyas por resultados únicamente conversacionales ni crees documentos paralelos. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al stack objetivo Java 21 LTS + Spring Boot 4.1.0; no preguntes al desarrollador qué objetivos debe seleccionar. Identifica por separado los estándares corporativos pendientes (parent POM, BOM, starters, catálogo y restricciones) sin asumir su existencia.
 
 ## Reglas operativas
 
@@ -15,7 +15,7 @@ Utiliza esta skill durante la exploración de OpenSpec, la preparación de propu
 - Separa hechos confirmados, inferencias, hipótesis e incógnitas.
 - Mantén los resultados concisos y proporcionales al alcance de la modernización.
 - La exploración de OpenSpec es la etapa normal para realizar el assessment y establecer el baseline; no crear una fase ni un conjunto de documentos paralelos.
-- Registra los hallazgos directamente en los artefactos OpenSpec pertinentes. Un `assessment.md` es opcional y solo debe crearse cuando aporte valor concreto al análisis o a la trazabilidad; no es un entregable obligatorio.
+- Sigue el schema y los templates OpenSpec locales. Si el schema define `assessment.md` como artefacto obligatorio, créalo durante Explore y complétalo con evidencia; si no lo define, registra los hallazgos en los artefactos OpenSpec pertinentes sin inventar un artefacto obligatorio.
 - Evalúa el stack frente al objetivo confirmado Java 21 LTS + Spring Boot 4.1.0 y separa ese target de los estándares corporativos todavía no confirmados.
 - Nunca expongas credenciales, tokens, datos personales ni valores de secretos.
 
