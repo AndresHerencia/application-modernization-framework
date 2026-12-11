@@ -31,6 +31,9 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 
 ## Workflow OpenSpec
 
+- Iniciar con `/openspec-explore` para comprender la aplicación y establecer un baseline basado en evidencia.
+- La obligatoriedad de `assessment.md` depende del schema OpenSpec configurado. Si el schema lo declara obligatorio, generarlo durante Explore con su template antes de `proposal.md`; no basta con presentar el análisis en la conversación.
+- Seguir las dependencias entre artefactos declaradas por el schema y no avanzar si faltan artefactos requeridos o decisiones que puedan cambiar el alcance.
 - Ante la solicitud estándar, invocar el workflow de propuesta OpenSpec instalado; no inventar ni reemplazar comandos o skills de OpenSpec.
 - La etapa de propuesta es únicamente de planificación: inspeccionar la aplicación y crear/actualizar los artefactos de planificación OpenSpec. No modificar archivos de código fuente, build, dependencias ni runtime.
 - Establecer Java 21 LTS y Spring Boot 4.1.0 como objetivos a partir de la definición del agente del framework, sin preguntarlo al desarrollador.
