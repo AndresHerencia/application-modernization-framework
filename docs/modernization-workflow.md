@@ -16,6 +16,7 @@ Explorar el problema y comprender el código base.
 - Establecer un baseline basado en evidencia.
 - Identificar hechos verificados, supuestos, incógnitas y riesgos.
 - Apoyarse en la skill `amf-application-analysis`.
+- Seguir el schema OpenSpec configurado: cuando declare `assessment.md` como artefacto obligatorio, generarlo durante Explore con el template correspondiente antes de iniciar Proposal. No sustituirlo por resultados únicamente conversacionales ni crear documentos paralelos.
 
 ### 2. `/openspec-propose`
 
@@ -74,6 +75,7 @@ Archivar el change una vez implementado, verificado y aceptado. El archive cierr
 ## Controles obligatorios
 
 - OpenSpec es la fuente de verdad del change.
+- La obligatoriedad y las dependencias de los artefactos se rigen por el schema configurado para el proyecto.
 - AMF complementa el flujo; no lo duplica.
 - `design.md` es obligatorio en todos los changes; su profundidad es proporcional.
 - Solo se implementan tareas aprobadas.
