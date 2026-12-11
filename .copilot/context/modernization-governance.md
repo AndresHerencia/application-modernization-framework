@@ -16,8 +16,10 @@ Criterios autoritativos de aprobación, evidencia, alcance y ciclo de vida para 
 Esta solicitud significa:
 
 - Preparar una propuesta OpenSpec utilizando AMF.
-- Aplicar **Java 21 LTS**, porque está definido por el agente de modernización Java de AMF.
-- No preguntar al desarrollador qué versión objetivo de Java, agente, skill o contexto debe utilizar.
+- Aplicar Java 21 LTS como baseline común.
+- Identificar el runtime WebLogic aprobado por AT&T antes de seleccionar Spring Boot: WebLogic 15.1.1 corresponde al perfil Spring Boot 3.5.x; WebLogic 14.1.2 corresponde al perfil Spring Boot 2.7.x de compatibilidad/transición.
+- No elegir ni cambiar WebLogic por cuenta propia. Si la decisión no está documentada, solicitar confirmación.
+- No preguntar al desarrollador qué agente, skill o contexto debe utilizar.
 - Inspeccionar el repositorio y establecer su línea base.
 - Crear o actualizar únicamente los artefactos de planificación OpenSpec; no modificar código fuente, build, dependencias ni runtime durante la propuesta.
 - Documentar objetivos existentes superiores, restricciones autoritativas en conflicto, falta de evidencia del runtime de despliegue y otros puntos que requieran una decisión real.

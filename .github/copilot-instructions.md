@@ -8,10 +8,14 @@ Solicitud estándar:
 
 Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrollador no necesita especificar la versión objetivo de Java ni seleccionar agentes o skills.
 
-## Objetivo del framework
+## Baseline y perfiles tecnológicos
 
-- **Java 21 LTS + Spring Boot 4.1.0** constituyen el stack objetivo confirmado del framework y están definidos en `.copilot/agents/amf-java-modernization.agent.md`.
-- Aplicar ambas versiones automáticamente ante la solicitud estándar.
+- Java 21 LTS es el baseline común.
+- WebLogic 15.1.1 + Java 21 + Spring Boot 3.5.x es el perfil objetivo principal cuando AT&T haya aprobado WebLogic 15.1.1.
+- WebLogic 14.1.2 + Java 21 + Spring Boot 2.7.x es el perfil de compatibilidad/transición cuando AT&T mantenga WebLogic 14.1.2. Spring Boot 2.7.x es una línea legacy/transicional.
+- AMF no elige ni cambia el runtime WebLogic. Si no está aprobado o documentado, solicitar confirmación antes de seleccionar Spring Boot.
+- Java 21 se mantiene para ambos perfiles; no bajar a Java 17 por usar WebLogic 14.1.2.
+- La matriz define perfiles del portfolio, no certificación de proveedor. Validar versiones/parches exactos, JDK, APIs Servlet/Jakarta/Java EE, empaquetado y dependencias antes de afirmar compatibilidad.
 - El parent POM, BOM, starters, catálogo de dependencias, plugins y restricciones corporativas adicionales siguen pendientes de confirmación. No inventarlos ni asumirlos; registrarlos como preguntas abiertas y validar su impacto antes de cerrar el diseño técnico.
 - Si la aplicación ya utiliza Java 21, no generar trabajo artificial. Si utiliza una versión superior a Java 21 o existe una restricción autoritativa en conflicto, documentar la situación y solicitar una decisión; nunca degradar silenciosamente.
 - Todo cambio del objetivo debe sincronizarse entre el agente, el contexto, las skills, el reviewer y el README.
@@ -25,20 +29,21 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 ## Capacidades del framework
 
 - Utilizar `amf-java-modernization` para la modernización Java y `amf-modernization-reviewer` para la revisión independiente cuando la delegación esté soportada.
-- Aplicar las skills de `.agents/skills/` y el contexto pertinente de `.copilot/context/`.
+- En este repositorio, las skills, agentes, contextos e instrucciones fuente se encuentran bajo `components/amf/skills/`, `components/amf/agents/`, `components/amf/contexts/` y `components/amf/instructions/`. No asumir que estas rutas son las rutas de instalación o consumo.
 - Si el runtime no permite delegar, continuar con el agente activo y las skills/instrucciones aplicables.
 - Nunca afirmar que se delegó a un agente o se utilizó un modelo si el runtime no lo confirma.
 
 ## Workflow OpenSpec
 
-- Iniciar con `/openspec-explore` para comprender la aplicación y establecer un baseline basado en evidencia.
-- La obligatoriedad de `assessment.md` depende del schema OpenSpec configurado. Si el schema lo declara obligatorio, generarlo durante Explore con su template antes de `proposal.md`; no basta con presentar el análisis en la conversación.
-- Seguir las dependencias entre artefactos declaradas por el schema y no avanzar si faltan artefactos requeridos o decisiones que puedan cambiar el alcance.
+- Toda modernización debe comenzar con `/openspec-explore` y generar `assessment.md` como primer artefacto obligatorio del schema `amf-modernization`. No basta con devolver el análisis en la conversación.
+- El Assessment debe utilizar el template corporativo de cinco secciones: Application Overview, Technical Assessment, Findings, Modernization Opportunities y Recommendations & Open Questions.
+- `proposal.md` depende del Assessment y debe utilizarlo como línea base. No avanzar si faltan decisiones o evidencias que puedan cambiar el alcance o el target; solicitar confirmación.
+
 - Ante la solicitud estándar, invocar el workflow de propuesta OpenSpec instalado; no inventar ni reemplazar comandos o skills de OpenSpec.
 - La etapa de propuesta es únicamente de planificación: inspeccionar la aplicación y crear/actualizar los artefactos de planificación OpenSpec. No modificar archivos de código fuente, build, dependencias ni runtime.
-- Establecer Java 21 LTS y Spring Boot 4.1.0 como objetivos a partir de la definición del agente del framework, sin preguntarlo al desarrollador.
+- Establecer Java 21 como baseline. Identificar el WebLogic aprobado y seleccionar Spring Boot 3.5.x para WebLogic 15.1.1 o Spring Boot 2.7.x para WebLogic 14.1.2. Si el runtime no está aprobado/documentado, solicitar confirmación.
 - Distinguir el target confirmado de los estándares corporativos pendientes; no fijar parent POM, BOM, starters ni versiones adicionales sin confirmación.
-- Crear siempre `proposal.md`, `design.md` y `tasks.md` según el schema configurado.
+- Crear `assessment.md` durante Explore y, posteriormente, `proposal.md`, `design.md` y `tasks.md` según el schema configurado.
 - `design.md` es obligatorio para todos los changes, sin excepciones por simplicidad o bajo impacto. Ajustar la profundidad al alcance: incluso un cambio simple debe evaluar brevemente impacto técnico/arquitectónico y declarar explícitamente si no se identifica impacto relevante.
 - Crear `specs/` cuando cambie comportamiento funcional, contrato, API, datos o capacidad observable. Usar `skip_specs: true` únicamente cuando no haya cambios que requieran especificación.
 - `skip_specs: true` no autoriza a eliminar ni modificar las dependencias declaradas por el schema entre `tasks`, `specs` y `design`.
@@ -58,4 +63,4 @@ Esta solicitud es suficiente para preparar una propuesta OpenSpec. El desarrolla
 
 ## Carga de contexto
 
-El contexto fuente se encuentra en `.copilot/context/` y se instala en `~/.copilot/context/`. Mantener las copias instaladas sincronizadas con la fuente versionada.
+En este repositorio corporativo, el contexto fuente se versiona en `components/amf/contexts/`. Las rutas de instalación/consumo pertenecen a otro proceso y quedan fuera del alcance de este repositorio.

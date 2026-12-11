@@ -1,13 +1,16 @@
 # Estándares de modernización Java
 
-## Objetivo del framework
+## Baseline y perfiles tecnológicos AT&T
 
-- **Stack objetivo predeterminado y autoritativo del framework: Java 21 LTS + Spring Boot 4.1.0.** Ambos valores están confirmados como target de modernización.
-- El objetivo está definido en `.copilot/agents/amf-java-modernization.agent.md`. Una propuesta estándar de modernización AMF selecciona implícitamente Java 21 y Spring Boot 4.1.0; no preguntar al desarrollador qué versiones elegir.
-- El parent POM, BOM, starters, catálogo de dependencias, plugins y demás restricciones corporativas están pendientes de confirmación. No inventarlos ni tratarlos como parte del target confirmado.
-- Si la aplicación ya utiliza Java 21, no generar un cambio de versión artificial.
-- Si ya utiliza una versión superior a Java 21 o existe una restricción autoritativa en conflicto, documentar el conflicto y solicitar una decisión; nunca degradar silenciosamente.
-- Todo cambio deliberado del objetivo debe sincronizarse entre el agente, el contexto, las skills, el reviewer y el README.
+- Java 21 LTS es el baseline común.
+- WebLogic 15.1.1 + Java 21 + Spring Boot 3.5.x es el perfil objetivo principal cuando AT&T apruebe ese runtime.
+- WebLogic 14.1.2 + Java 21 + Spring Boot 2.7.x es el perfil de compatibilidad/transición cuando AT&T mantenga ese runtime. Spring Boot 2.7.x debe tratarse como línea legacy/transicional.
+- AMF no selecciona ni cambia la versión de WebLogic. Si el runtime aprobado no está documentado o hay conflicto entre fuentes, solicitar confirmación antes de elegir Spring Boot.
+- No inferir que WebLogic 14.1.2 requiere Java 17: el baseline acordado es Java 21 para ambos perfiles.
+- La matriz define perfiles objetivo del portfolio, no certificación del proveedor. Verificar las versiones y parches exactos, JDK, APIs Servlet/Jakarta/Java EE, empaquetado y dependencias antes de declarar compatibilidad.
+- El parent POM, BOM, starters, catálogo de dependencias, plugins y demás restricciones corporativas siguen pendientes de confirmación.
+- Si la aplicación ya utiliza Java 21, no generar un cambio de versión artificial. Si utiliza una versión superior o existe una restricción autoritativa en conflicto, documentar y solicitar decisión; nunca degradar silenciosamente.
+- Sincronizar cualquier cambio deliberado del perfil entre agente, contexto, skills, reviewer e instrucciones.
 
 ## Evidencia de versiones
 
@@ -15,9 +18,9 @@ Distinguir source/target/release del compilador, JDK de toolchain del build, JDK
 
 ## Análisis requerido
 
-Inspeccionar declaraciones Java, toolchains, wrappers y plugins de Maven/Gradle, parent POM, BOM, dependencias directas/transitivas, starters, frameworks, servidores de aplicaciones, descriptores de despliegue, APIs JDBC/JMS/de proveedores y pruebas. Comparar el stack observado con Java 21 LTS + Spring Boot 4.1.0. Identificar las convenciones corporativas confirmadas y mantener explícitas las que sigan pendientes.
+Inspeccionar declaraciones Java, toolchains, wrappers y plugins de Maven/Gradle, parent POM, BOM, dependencias directas/transitivas, starters, frameworks, servidores de aplicaciones, descriptores de despliegue, APIs JDBC/JMS/de proveedores y pruebas. Comparar el stack observado con el perfil WebLogic/Java/Spring Boot aprobado. Identificar las convenciones corporativas confirmadas y mantener explícitas las que sigan pendientes.
 
-Para Spring Boot 4.1.0, evaluar según evidencia del repositorio la compatibilidad de Spring Framework, Spring Security, Spring Data, APIs Jakarta, contenedor servlet, bibliotecas de terceros y plugins. No convertir una posible incompatibilidad en un hecho sin verificarla.
+Para la versión Spring Boot del perfil aprobado, evaluar según evidencia del repositorio la compatibilidad de Spring Framework, Spring Security, Spring Data, APIs Jakarta, contenedor servlet, bibliotecas de terceros y plugins. No convertir una posible incompatibilidad en un hecho sin verificarla.
 
 ## Política de compatibilidad y dependencias
 

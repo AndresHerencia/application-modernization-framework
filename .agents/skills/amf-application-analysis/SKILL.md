@@ -5,7 +5,7 @@ description: Construye una comprensión de una aplicación Java basada en eviden
 
 # Análisis de aplicaciones
 
-Utiliza esta skill durante `/openspec-explore`, la preparación de propuestas o el assessment cuando se necesite evidencia del repositorio. La obligatoriedad y el nombre del artefacto de assessment los determina el schema OpenSpec configurado para el proyecto; cuando el schema declare `assessment.md` obligatorio, debes generarlo durante Explore usando su template. No lo sustituyas por resultados únicamente conversacionales ni crees documentos paralelos. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al stack objetivo Java 21 LTS + Spring Boot 4.1.0; no preguntes al desarrollador qué objetivos debe seleccionar. Identifica por separado los estándares corporativos pendientes (parent POM, BOM, starters, catálogo y restricciones) sin asumir su existencia.
+Utiliza esta skill obligatoriamente durante `/openspec-explore` para producir `assessment.md` antes de cualquier propuesta de modernización. El Assessment es un artefacto obligatorio del schema `amf-modernization`, no un resultado opcional ni únicamente conversacional. Para una solicitud estándar de modernización Java con AMF, recopila evidencia para evaluar la aplicación frente al baseline Java 21 y el perfil WebLogic/Spring Boot aprobado por AT&T. Identifica el WebLogic aprobado antes de recomendar Spring Boot: 15.1.1 con 3.5.x o 14.1.2 con 2.7.x. Si no hay decisión aprobada, solicita confirmación; no selecciones el perfil por inferencia. Identifica por separado los estándares corporativos pendientes (parent POM, BOM, starters, catálogo y restricciones) sin asumir su existencia.
 
 ## Reglas operativas
 
@@ -13,10 +13,10 @@ Utiliza esta skill durante `/openspec-explore`, la preparación de propuestas o 
 - Inspecciona la evidencia del repositorio; no infieras hechos del entorno desplegado o de ejecución únicamente a partir de declaraciones del código fuente.
 - Registra rutas relativas al repositorio y referencias a líneas cuando estén disponibles.
 - Separa hechos confirmados, inferencias, hipótesis e incógnitas.
-- Mantén los resultados concisos y proporcionales al alcance de la modernización.
-- La exploración de OpenSpec es la etapa normal para realizar el assessment y establecer el baseline; no crear una fase ni un conjunto de documentos paralelos.
-- Sigue el schema y los templates OpenSpec locales. Si el schema define `assessment.md` como artefacto obligatorio, créalo durante Explore y complétalo con evidencia; si no lo define, registra los hallazgos en los artefactos OpenSpec pertinentes sin inventar un artefacto obligatorio.
-- Evalúa el stack frente al objetivo confirmado Java 21 LTS + Spring Boot 4.1.0 y separa ese target de los estándares corporativos todavía no confirmados.
+- Mantén los resultados concisos y proporcionales al alcance de la modernización. Completa todas las secciones; cuando no haya información, indícalo como desconocido/no identificado en lugar de inventarla.
+- `/openspec-explore` es la etapa en la que se realiza el assessment y se establece el baseline. Debes crear `assessment.md` usando el template del schema `amf-modernization`; no basta con presentar hallazgos en la conversación.
+- `assessment.md` es obligatorio para toda modernización bajo `amf-modernization`. Debe contener exactamente las cinco secciones definidas por el template: Application Overview, Technical Assessment, Findings, Modernization Opportunities y Recommendations & Open Questions.
+- Evalúa el stack frente a Java 21 y al perfil WebLogic/Spring Boot aprobado. Distingue versiones declaradas, observadas y certificadas; no declares compatibilidad sin evidencia.
 - Nunca expongas credenciales, tokens, datos personales ni valores de secretos.
 
 ## Procedimientos técnicos reutilizados
@@ -171,3 +171,7 @@ Inventario de tecnologías de persistencia, artefactos de schema/migración, pat
 ## Resultado
 
 ID del hallazgo, categoría, componente/ruta afectada, evidencia, severidad indicada por la fuente o evaluación razonada, nivel de confianza, impacto potencial, remediación recomendada y validación requerida.
+
+## Entregable obligatorio de Explore
+
+Al finalizar `/openspec-explore`, crea o actualiza `assessment.md` en el directorio del change OpenSpec. No inicies `proposal.md` hasta que el Assessment exista y las incógnitas que puedan cambiar el alcance o las decisiones objetivo se hayan presentado al usuario. `proposal.md` debe utilizar el Assessment como línea base y evitar repetirlo; debe referenciar sus hallazgos relevantes.

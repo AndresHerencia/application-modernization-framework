@@ -6,21 +6,30 @@ Establecer el flujo de trabajo estándar para modernizar aplicaciones utilizando
 
 AMF no reemplaza OpenSpec ni introduce un ciclo de vida paralelo. En cada etapa se debe indicar a GitHub Copilot que utilice los agentes, skills, contexto e instrucciones de AMF que correspondan.
 
+## Baseline tecnológico AT&T
+
+Java 21 LTS es el baseline común. La versión de Spring Boot depende del runtime WebLogic que AT&T haya aprobado para cada aplicación:
+
+| Perfil | WebLogic | Java | Spring Boot |
+|---|---|---:|---:|
+| Objetivo principal | 15.1.1 | 21 | 3.5.x |
+| Compatibilidad/transición | 14.1.2 | 21 | 2.7.x |
+
+Spring Boot 2.7.x se trata como línea legacy/transicional. AMF no decide ni propone por inferencia un cambio de WebLogic. Si el runtime aprobado no está documentado, debe solicitarse confirmación antes de seleccionar Spring Boot. La matriz representa perfiles objetivo del portfolio, no una certificación del proveedor: la combinación exacta de versiones, parches, JDK, APIs Servlet/Jakarta/Java EE, empaquetado y dependencias debe validarse con evidencia oficial y del proyecto.
+
 ## Flujo de trabajo
 
-### 1. `/openspec-explore`
+### 1. `/openspec-explore` — Application Assessment
 
-Explorar el problema y comprender el código base.
+Explorar la aplicación y generar `assessment.md`. **El Assessment es obligatorio para toda modernización bajo el schema `amf-modernization`; no basta con presentar los resultados en la conversación.**
 
-- Analizar la aplicación y su contexto técnico.
-- Establecer un baseline basado en evidencia.
-- Identificar hechos verificados, supuestos, incógnitas y riesgos.
-- Apoyarse en la skill `amf-application-analysis`.
-- Seguir el schema OpenSpec configurado: cuando declare `assessment.md` como artefacto obligatorio, generarlo durante Explore con el template correspondiente antes de iniciar Proposal. No sustituirlo por resultados únicamente conversacionales ni crear documentos paralelos.
+El documento utiliza cinco secciones: Application Overview, Technical Assessment, Findings, Modernization Opportunities y Recommendations & Open Questions. Debe establecer un baseline basado en evidencia, distinguir hechos verificados de inferencias y recomendaciones, e identificar riesgos, restricciones e incógnitas. La profundidad será proporcional a la aplicación.
+
+Apoyarse en la skill `amf-application-analysis`. No avanzar a Proposal mientras falte el Assessment o existan incógnitas que puedan cambiar el alcance o las decisiones objetivo sin haberlas presentado al usuario.
 
 ### 2. `/openspec-propose`
 
-Preparar los artefactos del change:
+Utilizar `assessment.md` como entrada y preparar los artefactos siguientes del change:
 
 - `proposal.md`.
 - `design.md`: **obligatorio en todos los changes**, con profundidad proporcional a su complejidad e impacto. Incluso los cambios simples deben evaluar el impacto y declarar explícitamente cuando no se identifica impacto arquitectónico relevante.
@@ -35,7 +44,7 @@ Utilizar el schema y los templates locales fijados por el repositorio de aplicac
 
 Revisar la propuesta, especificaciones, diseño y tareas.
 
-La exploración y la propuesta autorizan la planificación, pero **no autorizan la implementación**. Antes de modificar código fuente, configuración de build, dependencias o runtime se requiere aprobación explícita del alcance y de las tareas correspondientes.
+El Assessment y la propuesta autorizan la planificación, pero **no autorizan la implementación**. Antes de modificar código fuente, configuración de build, dependencias o runtime se requiere aprobación explícita del alcance y de las tareas correspondientes.
 
 ### 4. `/openspec-apply-change`
 
@@ -75,8 +84,8 @@ Archivar el change una vez implementado, verificado y aceptado. El archive cierr
 ## Controles obligatorios
 
 - OpenSpec es la fuente de verdad del change.
-- La obligatoriedad y las dependencias de los artefactos se rigen por el schema configurado para el proyecto.
 - AMF complementa el flujo; no lo duplica.
+- `assessment.md` es obligatorio en toda modernización y debe preceder a `proposal.md`.
 - `design.md` es obligatorio en todos los changes; su profundidad es proporcional.
 - Solo se implementan tareas aprobadas.
 - La revisión independiente debe mantenerse separada de la implementación.

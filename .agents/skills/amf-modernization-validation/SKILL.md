@@ -1,14 +1,14 @@
 ---
 name: amf-modernization-validation
-description: Establece evidencia de build, pruebas, regresión y seguridad antes y después de cambios de modernización Java 21 LTS y Spring Boot 4.1.0 de alcance mínimo.
+description: Establece evidencia de build, pruebas, regresión y seguridad para modernizaciones Java 21 y Spring Boot según el perfil WebLogic aprobado.
 ---
 
 # Validación de modernización
 
 ## Reglas operativas
 
-- Derivar los criterios de aceptación del change OpenSpec aprobado y del stack objetivo Java 21 LTS + Spring Boot 4.1.0 del framework.
-- Validar la compatibilidad efectiva de Spring Boot 4.1.0 y sus componentes a partir de la configuración y pruebas del proyecto; no inferirla solo por la versión declarada.
+- Derivar los criterios de aceptación del change OpenSpec aprobado y del perfil WebLogic/Java/Spring Boot aprobado por AT&T.
+- Validar la compatibilidad efectiva de la combinación exacta WebLogic/JDK/Spring Boot y sus componentes a partir de la configuración y pruebas del proyecto; no inferirla solo por la versión declarada.
 - Establecer commit de línea base, estado del árbol de trabajo, estado de build/pruebas y entorno antes de comparar.
 - Distinguir release del compilador, JDK de toolchain, JDK local de build y runtime de despliegue.
 - Validar el conjunto mínimo de cambios requeridos; no ampliar el alcance para hacer pasar comprobaciones no relacionadas.
@@ -31,7 +31,7 @@ description: Establece evidencia de build, pruebas, regresión y seguridad antes
 
 ### Criterios de validación de toolchain Java
 
-Para una modernización Java 21, evaluar y reportar por separado los siguientes criterios:
+Para una modernización con baseline Java 21, evaluar y reportar por separado los siguientes criterios:
 
 - [ ] `java -version` identifica el JDK resuelto por el shell; confirmar que es JDK 21 cuando ese sea el entorno esperado.
 - [ ] `mvn -version` identifica el JDK que ejecuta Maven; para la validación estándar Java 21 debe ser JDK 21.
